@@ -1,0 +1,196 @@
+import { useEffect, useState } from 'react'
+import Cars from './Cars.jsx'
+import VehicleEnquiry from './VehicleEnquiry.jsx'
+
+const categoryLabels = {
+  wildlife_safari: 'Wildlife Safari',
+  coastal_experience: 'Coastal Experience',
+}
+
+const pricingLabels = {
+  per_person: 'per person',
+  per_group: 'per group',
+  per_person_sharing: 'per person sharing a room',
+}
+
+function Home() {
+  const [safaris, setSafaris] = useState([])
+  const [category, setCategory] = useState('all')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadSafaris() {
+      try {
+        const response = await fetch('/api/safaris/', {
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          throw new Error('Unable to load experiences. Please try again later.')
+        }
+
+        const data = await response.json()
+
+        if (!Array.isArray(data.safaris)) {
+          throw new Error('The experience response has an unexpected format.')
+        }
+
+        setSafaris(data.safaris)
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(err.message)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadSafaris()
+
+    return () => controller.abort()
+  }, [])
+
+  const visibleSafaris = safaris.filter(
+    (safari) => category === 'all' || safari.category === category,
+  )
+
+  return (
+    <>
+      <header className="site-header">
+        <a className="site-brand" href="#home">
+          Kim’s Safaris
+        </a>
+
+        <nav className="site-nav" aria-label="Main navigation">
+          <a href="#home">Home</a>
+          <a href="#safaris">Explore Experiences</a>
+          <a href="#car-hire">Taxi & Car Hire</a>
+        </nav>
+      </header>
+
+      <main>
+        <section
+          className="safari-hero"
+          id="home"
+          aria-labelledby="hero-title"
+        >
+          <div className="safari-hero__content">
+            <p className="safari-hero__eyebrow">Kim’s Safaris</p>
+
+            <h1 id="hero-title">Your next adventure starts here.</h1>
+
+            <p className="safari-hero__description">
+              From wildlife safaris to coastal experiences, find a trip
+              to suit you.
+            </p>
+
+            <a className="safari-button" href="#safaris">
+              Browse Experiences
+            </a>
+          </div>
+        </section>
+
+        <section
+          className="safari-packages"
+          id="safaris"
+          aria-labelledby="safaris-title"
+        >
+          <p className="safari-packages__eyebrow">Find your adventure</p>
+          <h2 id="safaris-title">Explore our experiences</h2>
+
+          <p className="safari-development-note">
+            Development preview. Packages and prices are test data.
+          </p>
+
+          <div
+            className="safari-filters"
+            role="group"
+            aria-label="Filter experiences"
+          >
+            {[
+              ['all', 'All experiences'],
+              ['wildlife_safari', 'Wildlife Safaris'],
+              ['coastal_experience', 'Coastal Experiences'],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={category === value}
+                onClick={() => setCategory(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {loading && <p role="status">Loading experiences…</p>}
+
+          {error && <p role="alert">{error}</p>}
+
+          {!loading && !error && (
+            <>
+              <p className="safari-results" role="status">
+                {visibleSafaris.length}{' '}
+                {visibleSafaris.length === 1 ? 'experience' : 'experiences'}
+              </p>
+
+              {visibleSafaris.length === 0 ? (
+                <p>No experiences are available in this category yet.</p>
+              ) : (
+                <div className="safari-grid">
+                  {visibleSafaris.map((safari) => (
+                    <article className="safari-card" key={safari.id}>
+                      <p className="safari-card__category">
+                        {categoryLabels[safari.category] || 'Uncategorised'}
+                      </p>
+
+                      <h3>{safari.name}</h3>
+
+                      <dl className="safari-card__details">
+                        <div>
+                          <dt>Departure</dt>
+                          <dd>
+                            {safari.departure_location || 'To be confirmed'}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Duration</dt>
+                          <dd>{safari.duration || 'To be confirmed'}</dd>
+                        </div>
+                      </dl>
+
+                      <p className="safari-card__description">
+                        {safari.description}
+                      </p>
+
+                      <p className="safari-card__price">
+                        {new Intl.NumberFormat('en-KE', {
+                          style: 'currency',
+                          currency: safari.currency,
+                        }).format(Number(safari.price))}
+                      </p>
+
+                      <p className="safari-card__pricing-basis">
+                        {pricingLabels[safari.pricing_basis] ||
+                          'Pricing basis to be confirmed'}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </section>
+              <Cars />
+            <VehicleEnquiry />
+      </main>
+    </>
+  )
+}
+
+export default Home

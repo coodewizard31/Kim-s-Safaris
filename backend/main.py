@@ -2,6 +2,8 @@ from fastapi import FastAPI
 
 from routes.payments import router as payments_router
 from routes.bookings import router as bookings_router
+from routes.safaris import router as safaris_router
+from routes.vehicle_enquiries import router as vehicle_enquiries_router
 
 
 app = FastAPI(
@@ -13,6 +15,8 @@ app = FastAPI(
 
 app.include_router(payments_router)
 app.include_router(bookings_router)
+app.include_router(safaris_router)
+app.include_router(vehicle_enquiries_router)
 
 
 @app.get("/")

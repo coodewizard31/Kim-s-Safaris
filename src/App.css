@@ -182,3 +182,415 @@
     border-right-color: var(--border);
   }
 }
+.safari-hero {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  padding: 80px 8%;
+  background-color: #123c31;
+background-image:
+  linear-gradient(
+    90deg,
+    rgb(18 60 49 / 95%) 0%,
+    rgb(18 60 49 / 75%) 45%,
+    rgb(18 60 49 / 15%) 100%
+  ),
+  url('/images/safari-hero.jpg');
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+}
+
+.safari-hero__content {
+  width: 100%;
+  max-width: 580px;
+}
+
+.safari-hero__eyebrow,
+.safari-packages__eyebrow {
+  margin-bottom: 20px;
+  color: #e5b780;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.safari-hero h1 {
+  margin-bottom: 24px;
+  font-size: clamp(40px, 6vw, 76px);
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+}
+
+.safari-hero__description {
+  max-width: 420px;
+  margin-bottom: 36px;
+  color: #e2e8dc;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.safari-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: #e5b780;
+  color: #213b2e;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
+  transition: background-color 0.2s;
+}
+
+.safari-button:hover {
+  background: #f0c996;
+}
+
+.safari-packages {
+  padding: 72px 8%;
+  background: #f5eedc;
+  color: #123c31;
+}
+
+.safari-packages__eyebrow {
+  color: #795135;
+}
+
+.safari-packages h2 {
+  margin-bottom: 20px;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.15;
+}
+
+.safari-packages > p:last-child {
+  color: #4d6052;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .safari-hero {
+    min-height: 70vh;
+    padding: 64px 24px;
+  }
+
+  .safari-hero h1 {
+    letter-spacing: -0.8px;
+  }
+
+  .safari-packages {
+    padding: 56px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .safari-button {
+    transition: none;
+  }
+}
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 24px 8%;
+  background: #123c31;
+}
+
+.site-brand {
+  color: #f5eedc;
+  font-size: 24px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.site-nav a {
+  padding: 10px 0;
+  color: #f5eedc;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: #e5b780;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    padding: 20px 24px;
+  }
+
+  .site-nav {
+    gap: 20px;
+  }
+}
+.safari-development-note {
+  margin-bottom: 28px;
+  color: #795135;
+  line-height: 1.6;
+}
+
+.safari-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 24px;
+}
+
+.safari-card {
+  padding: 32px;
+  border: 1px solid #d8dccb;
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 8px 24px rgb(18 60 49 / 8%);
+}
+
+.safari-card h3 {
+  margin: 0 0 16px;
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.safari-card__description {
+  margin-bottom: 24px;
+  color: #4d6052;
+  line-height: 1.7;
+}
+
+.safari-card__price {
+  color: #123c31;
+  font-size: 22px;
+  font-weight: 700;
+}
+.safari-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.safari-filters button {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid #123c31;
+  border-radius: 999px;
+  background: transparent;
+  color: #123c31;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.safari-filters button:hover {
+  background: #e3e5d5;
+}
+
+.safari-filters button[aria-pressed='true'] {
+  background: #123c31;
+  color: #f5eedc;
+}
+
+.safari-results {
+  margin-bottom: 24px;
+  color: #4d6052;
+}
+
+.safari-card__category {
+  margin-bottom: 12px;
+  color: #795135;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.safari-card__details {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.safari-card__details dt {
+  margin-bottom: 4px;
+  color: #4d6052;
+  font-size: 13px;
+}
+
+.safari-card__details dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.safari-card__pricing-basis {
+  margin-top: 8px;
+  color: #4d6052;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.car-hire {
+  padding: 72px 8%;
+  background: #123c31;
+  color: #f5eedc;
+}
+
+.car-hire__eyebrow {
+  margin-bottom: 20px;
+  color: #e5b780;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.car-hire h2 {
+  margin-bottom: 20px;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.15;
+}
+
+.car-hire__intro {
+  max-width: 640px;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+
+.car-hire__notice {
+  max-width: 720px;
+  margin-bottom: 32px;
+  color: #e5b780;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.car-hire__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 24px;
+}
+
+.vehicle-card {
+  padding: 28px;
+  border: 1px solid #527363;
+  border-radius: 24px;
+  background: #204d3e;
+}
+
+.vehicle-card h3 {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+
+.vehicle-card p {
+  color: #e2e8dc;
+  line-height: 1.7;
+}
+
+.vehicle-card .vehicle-card__price {
+  margin-top: 24px;
+  color: #e5b780;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .car-hire {
+    padding: 56px 24px;
+  }
+}
+.vehicle-enquiry {
+  padding: 72px 8%;
+  background: #f5eedc;
+  color: #123c31;
+}
+
+.vehicle-enquiry h2 {
+  margin-bottom: 20px;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.15;
+}
+
+.vehicle-enquiry > p {
+  max-width: 640px;
+  margin-bottom: 32px;
+  line-height: 1.7;
+}
+
+.vehicle-enquiry form {
+  display: grid;
+  gap: 12px;
+  max-width: 680px;
+  padding: 32px;
+  border: 1px solid #d8dccb;
+  border-radius: 24px;
+  background: #fffaf0;
+}
+
+.vehicle-enquiry label {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.vehicle-enquiry input,
+.vehicle-enquiry select,
+.vehicle-enquiry textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #758574;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #123c31;
+}
+
+.vehicle-enquiry input::placeholder,
+.vehicle-enquiry textarea::placeholder {
+  color: #59695e;
+  opacity: 1;
+}
+
+.vehicle-enquiry textarea {
+  resize: vertical;
+}
+
+.vehicle-enquiry form p {
+  color: #4d6052;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.vehicle-enquiry button {
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #e5b780;
+  color: #213b2e;
+  font-weight: 700;
+}
+
+.vehicle-enquiry button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+@media (max-width: 600px) {
+  .vehicle-enquiry {
+    padding: 56px 24px;
+  }
+
+  .vehicle-enquiry form {
+    padding: 24px 20px;
+  }
+}
