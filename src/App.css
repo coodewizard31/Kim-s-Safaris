@@ -594,3 +594,99 @@ background-repeat: no-repeat;
     padding: 24px 20px;
   }
 }
+.admin-login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 40px 24px;
+  background: #123c31;
+}
+
+.admin-login section {
+  width: 100%;
+  max-width: 480px;
+  padding: 32px;
+  border-radius: 24px;
+  background: #fffaf0;
+  color: #123c31;
+}
+
+.admin-login h1 {
+  margin: 28px 0 16px;
+  font-size: clamp(28px, 5vw, 36px);
+  line-height: 1.2;
+}
+
+.admin-login p {
+  line-height: 1.6;
+}
+
+.admin-login form {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.admin-login label {
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+.admin-login input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #758574;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #123c31;
+}
+
+.admin-login button {
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #e5b780;
+  color: #213b2e;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-login button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.admin-login [role='alert'] {
+  color: #942e23;
+}
+.admin-prices {
+  margin-top: 32px;
+}
+
+.admin-prices h2 {
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+
+.admin-prices .admin-price-form {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #d8dccb;
+  border-radius: 16px;
+}
+
+.admin-price-form h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.admin-prices > [role='status'],
+.admin-prices > [role='alert'] {
+  margin-top: 16px;
+}

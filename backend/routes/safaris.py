@@ -7,7 +7,7 @@ from models.safari import SafariPackage
 
 router = APIRouter(
     prefix="/safaris",
-    tags=["Safaris"]
+    tags=["Safaris"],
 )
 
 
@@ -15,6 +15,7 @@ router = APIRouter(
 def get_safaris(db: Session = Depends(get_db)):
     safaris = (
         db.query(SafariPackage)
+        .filter(SafariPackage.is_published.is_(True))
         .order_by(SafariPackage.id)
         .all()
     )

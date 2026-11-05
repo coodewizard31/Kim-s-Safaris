@@ -11,7 +11,7 @@ from models.safari import SafariPackage
 
 router = APIRouter(
     prefix="/bookings",
-    tags=["Bookings"]
+    tags=["Bookings"],
 )
 
 
@@ -25,31 +25,27 @@ class BookingCreate(BaseModel):
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
-async def create_booking(
+def create_booking(
     booking: BookingCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
-
-    # Check whether the safari package exists
     safari = db.get(
         SafariPackage,
-        booking.safari_package_id
+        booking.safari_package_id,
     )
 
-    if not safari:
+    if safari is None or not safari.is_published:
         raise HTTPException(
             status_code=404,
-            detail="Safari package not found"
+            detail="Safari package not found or unavailable",
         )
 
-    # Validate the travel date
     if booking.travel_date < date.today():
         raise HTTPException(
             status_code=400,
-            detail="Travel date cannot be in the past"
+            detail="Travel date cannot be in the past",
         )
 
-    # Create a pending booking
     new_booking = Booking(
         customer_name=booking.customer_name,
         email=str(booking.email),
@@ -57,23 +53,20 @@ async def create_booking(
         safari_package_id=booking.safari_package_id,
         travel_date=booking.travel_date,
         number_of_guests=booking.number_of_guests,
-        status="pending"
+        status="pending",
     )
 
-    # Save booking to PostgreSQL
     db.add(new_booking)
 
     try:
         db.commit()
         db.refresh(new_booking)
-
     except Exception:
         db.rollback()
-
         raise HTTPException(
             status_code=500,
-            detail="Unable to save booking"
-        )
+            detail="Unable to save booking",
+        ) from None
 
     return {
         "message": "Booking created successfully",
@@ -82,5 +75,5 @@ async def create_booking(
         "safari_package": safari.name,
         "travel_date": new_booking.travel_date,
         "number_of_guests": new_booking.number_of_guests,
-        "status": new_booking.status
+        "status": new_booking.status,
     }

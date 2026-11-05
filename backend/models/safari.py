@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Numeric
+from sqlalchemy import Boolean, Column, Integer, Numeric, String, text
 
 from database import Base
 
@@ -17,3 +17,10 @@ class SafariPackage(Base):
 
     price = Column(Numeric(12, 2), nullable=False)
     currency = Column(String(3), nullable=False, default="KES")
+
+    is_published = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("false"),
+    )
