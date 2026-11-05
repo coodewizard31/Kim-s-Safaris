@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from auth import require_admin
 from database import get_db
 from models.payment import Payment
 
@@ -33,6 +34,7 @@ async def get_payment_methods():
 
 @router.get("/records")
 async def get_payment_records(
+    user: dict = Depends(require_admin),
     db: Session = Depends(get_db)
 ):
     payments = db.query(Payment).all()
