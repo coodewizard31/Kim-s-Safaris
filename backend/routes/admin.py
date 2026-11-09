@@ -2,7 +2,7 @@ from decimal import Decimal
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -57,6 +57,26 @@ class DetailsUpdate(BaseModel):
     ]
 
 
+class DraftCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=2, max_length=200)
+
+
+def require_publishable(safari):
+    try:
+        DetailsUpdate.model_validate({
+            field: getattr(safari, field)
+            for field in DetailsUpdate.model_fields
+        })
+        PriceUpdate(price=safari.price)
+    except ValidationError:
+        raise HTTPException(
+            status_code=422,
+            detail="Complete all experience details and save a positive price before publishing.",
+        ) from None
+
+
 def package_details(safari):
     return {
         "id": safari.id,
@@ -66,7 +86,7 @@ def package_details(safari):
         "departure_location": safari.departure_location,
         "duration": safari.duration,
         "pricing_basis": safari.pricing_basis,
-        "price": str(safari.price),
+        "price": str(safari.price) if safari.price is not None else None,
         "currency": safari.currency,
         "is_published": safari.is_published,
     }
@@ -124,6 +144,18 @@ def list_admin_safaris(
     }
 
 
+@router.post("/safaris", status_code=201)
+def create_safari_draft(
+    draft: DraftCreate,
+    user: dict = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    safari = SafariPackage(name=draft.name, price=None, currency="KES", is_published=False)
+    db.add(safari)
+    save_package(db, safari)
+    return {"message": "Hidden experience draft created.", "safari": package_details(safari)}
+
+
 @router.patch("/safaris/{safari_id}/details")
 def update_safari_details(
     safari_id: int,
@@ -170,6 +202,9 @@ def update_safari_visibility(
     db: Session = Depends(get_db),
 ):
     safari = get_package_or_404(db, safari_id)
+
+    if update.is_published:
+        require_publishable(safari)
 
     safari.is_published = update.is_published
     save_package(db, safari)

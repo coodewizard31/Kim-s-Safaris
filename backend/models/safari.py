@@ -15,7 +15,7 @@ class SafariPackage(Base):
     duration = Column(String(100))
     pricing_basis = Column(String(40))
 
-    price = Column(Numeric(12, 2), nullable=False)
+    price = Column(Numeric(12, 2), nullable=True)
     currency = Column(String(3), nullable=False, default="KES")
 
     is_published = Column(

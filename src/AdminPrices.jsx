@@ -103,6 +103,7 @@ async function adminRequest(path, options = {}) {
 
 function AdminPrices() {
   const [safaris, setSafaris] = useState([])
+  const [draftName, setDraftName] = useState('')
   const [prices, setPrices] = useState({})
   const [details, setDetails] = useState({})
   const [loading, setLoading] = useState(true)
@@ -165,6 +166,41 @@ function AdminPrices() {
 
     return () => controller.abort()
   }, [])
+
+  async function createDraft(event) {
+    event.preventDefault()
+    if (pendingAction !== null) return
+    const name = draftName.trim()
+    if (name.length < 2 || name.length > 200) {
+      setError('Enter an experience name between 2 and 200 characters.')
+      setMessage('')
+      return
+    }
+    setPendingAction({ type: 'create' })
+    setError('')
+    setMessage('')
+    try {
+      const result = await adminRequest('/api/admin/safaris', {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      })
+      const created = result?.safari
+      if (!Number.isInteger(created?.id) || !validPackage(created, created.id) || created.is_published) {
+        throw new Error('Unexpected creation response. Refresh to check the saved record before trying again.')
+      }
+      setSafaris((current) => [...current, created])
+      setPrices((current) => ({ ...current, [created.id]: created.price ?? '' }))
+      setDetails((current) => ({ ...current, [created.id]: getDetails(created) }))
+      setDraftName('')
+      setMessage(`Hidden draft created for ${created.name}. Complete its details and price before publishing.`)
+    } catch (err) {
+      setError(err instanceof TypeError
+        ? 'Connection interrupted. Refresh to check whether the draft was saved before trying again.'
+        : err.message)
+    } finally {
+      setPendingAction(null)
+    }
+  }
 
   async function updatePackage(safari, action, payload) {
     if (pendingAction !== null) return
@@ -301,6 +337,20 @@ function AdminPrices() {
         its details.
       </p>
 
+      <form className="admin-experience" onSubmit={createDraft}>
+        <h3>Add experience</h3>
+        <p>Start with a name. New drafts stay hidden until you complete the details, save a price and publish.</p>
+        <div className="admin-field">
+          <label htmlFor="draft-name">Experience name</label>
+          <input id="draft-name" type="text" value={draftName}
+            onChange={(event) => setDraftName(event.target.value)}
+            required minLength={2} maxLength={200} disabled={busy || loading} />
+        </div>
+        <button type="submit" disabled={busy || loading}>
+          {pendingAction?.type === 'create' ? 'Creating draft…' : 'Create hidden draft'}
+        </button>
+      </form>
+
       {loading && <p role="status">Loading experiences…</p>}
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
@@ -405,7 +455,7 @@ function AdminPrices() {
             onSubmit={(event) => savePrice(event, safari)}
           >
             <p>
-              Current price: {safari.currency} {safari.price}
+              Current price: {safari.price == null ? 'Not set' : `${safari.currency} ${safari.price}`}
             </p>
 
             <label htmlFor={`price-${safari.id}`}>
