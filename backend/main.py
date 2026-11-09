@@ -34,3 +34,6 @@ async def health_check():
         "status": "ok",
         "service": "Kim's Safaris Backend"
     }
+
+from customer_security import install_customer_security
+install_customer_security(app)

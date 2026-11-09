@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import Cars from './Cars.jsx'
 import VehicleEnquiry from './VehicleEnquiry.jsx'
+import BookingRequest from './BookingRequest.jsx'
+import './CustomerForms.css'
+
 
 const categoryLabels = {
   wildlife_safari: 'Wildlife Safari',
@@ -15,6 +18,8 @@ const pricingLabels = {
 
 function Home() {
   const [safaris, setSafaris] = useState([])
+  const [bookingSafari, setBookingSafari] = useState(null)
+  const [reload, setReload] = useState(0)
   const [category, setCategory] = useState('all')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -53,7 +58,7 @@ function Home() {
     loadSafaris()
 
     return () => controller.abort()
-  }, [])
+  }, [reload])
 
   const visibleSafaris = safaris.filter(
     (safari) => category === 'all' || safari.category === category,
@@ -61,6 +66,7 @@ function Home() {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="site-header">
         <a className="site-brand" href="#home">
           Kim’s Safaris
@@ -73,7 +79,7 @@ function Home() {
         </nav>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section
           className="safari-hero"
           id="home"
@@ -107,6 +113,8 @@ function Home() {
             Development preview. Packages and prices are test data.
           </p>
 
+          {bookingSafari && <BookingRequest key={bookingSafari.id} safari={bookingSafari} onClose={() => setBookingSafari(null)} />}
+
           <div
             className="safari-filters"
             role="group"
@@ -130,7 +138,7 @@ function Home() {
 
           {loading && <p role="status">Loading experiences…</p>}
 
-          {error && <p role="alert">{error}</p>}
+          {error && <div><p role="alert">{error}</p><button type="button" onClick={() => { setLoading(true); setError(''); setReload((value) => value + 1) }}>Retry experiences</button></div>}
 
           {!loading && !error && (
             <>
@@ -179,6 +187,7 @@ function Home() {
                         {pricingLabels[safari.pricing_basis] ||
                           'Pricing basis to be confirmed'}
                       </p>
+                    <button type="button" onClick={() => setBookingSafari(safari)}>Request booking</button>
                     </article>
                   ))}
                 </div>

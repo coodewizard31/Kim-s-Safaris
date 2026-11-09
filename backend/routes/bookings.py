@@ -1,7 +1,8 @@
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -16,12 +17,19 @@ router = APIRouter(
 
 
 class BookingCreate(BaseModel):
-    customer_name: str = Field(min_length=2)
-    email: EmailStr
-    phone: str = Field(min_length=7)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    customer_name: str = Field(min_length=2, max_length=200)
+    email: EmailStr = Field(max_length=255)
+    phone: str = Field(min_length=7, max_length=30)
     safari_package_id: int = Field(gt=0)
     travel_date: date
-    number_of_guests: int = Field(gt=0)
+    number_of_guests: int = Field(gt=0, le=1000, strict=True)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value):
+        from routes.customer_validation import validate_phone
+        return validate_phone(value)
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
@@ -40,7 +48,7 @@ def create_booking(
             detail="Safari package not found or unavailable",
         )
 
-    if booking.travel_date < date.today():
+    if booking.travel_date < datetime.now(ZoneInfo("Africa/Nairobi")).date():
         raise HTTPException(
             status_code=400,
             detail="Travel date cannot be in the past",
@@ -69,7 +77,7 @@ def create_booking(
         ) from None
 
     return {
-        "message": "Booking created successfully",
+        "message": "Booking request received. Kim will confirm availability and payment arrangements.",
         "booking_id": new_booking.id,
         "customer_name": new_booking.customer_name,
         "safari_package": safari.name,

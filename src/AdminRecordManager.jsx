@@ -126,6 +126,10 @@ export default function AdminRecordManager({ kind, initialId = null }) {
                 <div><dt>Customer</dt><dd>{selected.customer_name}</dd></div>
                 <div><dt>Email</dt><dd>{selected.email || 'Not provided'}</dd></div>
                 <div><dt>Phone</dt><dd>{selected.phone}</dd></div>
+                <div><dt>Follow up</dt><dd>
+                  {/^[+0-9 ()-]+$/.test(selected.phone || '') && <a href={`tel:${selected.phone.replace(/[^+0-9]/g, '')}`}>Call customer</a>}
+                  {' '}{selected.email && <a href={`mailto:${encodeURIComponent(selected.email)}`}>Email customer</a>}
+                </dd></div>
                 <div><dt>Received</dt><dd>{kenyaTime(selected.created_at)}</dd></div>
                 {booking ? <>
                   <div><dt>Safari</dt><dd>{selected.safari_name || 'Experience unavailable'}</dd></div>
@@ -141,6 +145,7 @@ export default function AdminRecordManager({ kind, initialId = null }) {
                 </>}
                 <div><dt>Current status</dt><dd>{label(selected.status)}</dd></div>
               </dl>
+              {!booking && <p>Confirm vehicle availability, journey details and the quote with the customer. Mark Contacted after reaching out. Saving a status does not send a message.</p>}
               <form onSubmit={(event) => { event.preventDefault(); setConfirmation({ id: selected.id, status: choices[selected.id] || selected.status }) }}>
                 <label htmlFor={`${kind}-new-status`}>New status</label>
                 <select id={`${kind}-new-status`} value={choices[selected.id] || selected.status} disabled={saving}

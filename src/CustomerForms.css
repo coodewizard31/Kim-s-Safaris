@@ -1,0 +1,17 @@
+.customer-form { margin: 2rem 0; padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--border); border-radius: 12px; background: var(--surface); text-align: left; scroll-margin-top: 2rem; }
+.customer-form form, .customer-form fieldset, .vehicle-enquiry fieldset { display: grid; gap: 1rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.customer-form label { display: grid; gap: .4rem; }
+.customer-form input { width: 100%; min-width: 0; box-sizing: border-box; padding: .8rem; border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--text-h); font: inherit; }
+.customer-form button, .customer-review button { min-height: 44px; margin: .4rem; white-space: normal; }
+.customer-form dd, .customer-review dd { margin-inline-start: 0; overflow-wrap: anywhere; }
+.customer-form dt, .customer-review dt { font-weight: 600; text-transform: capitalize; }
+.customer-form [hidden], .vehicle-enquiry [hidden] { display: none; }
+.vehicle-enquiry input, .vehicle-enquiry select, .vehicle-enquiry textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.vehicle-enquiry button { min-height: 44px; white-space: normal; }
+.skip-link { position: fixed; top: -100px; left: 1rem; z-index: 100; padding: 1rem; background: var(--surface); color: var(--text-h); }
+.skip-link:focus { top: 1rem; }
+@media (max-width: 600px) { .customer-form { margin-inline: 0; } .customer-form button, .customer-review button { width: 100%; margin-inline: 0; } .site-nav { flex-wrap: wrap; } }
+
+.customer-form p { margin-block: .8rem; line-height: 1.7; }
+.customer-form button { padding: .8rem 1.2rem; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-text); cursor: pointer; }
+.customer-form button:disabled { opacity: .65; cursor: not-allowed; }

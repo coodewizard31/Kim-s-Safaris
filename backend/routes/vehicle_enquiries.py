@@ -25,7 +25,7 @@ KENYA_TIME = ZoneInfo("Africa/Nairobi")
 
 
 class VehicleEnquiryCreate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     vehicle: Literal[
         "toyota-aqua",
@@ -38,12 +38,18 @@ class VehicleEnquiryCreate(BaseModel):
     pickup_location: str = Field(min_length=2, max_length=200)
     destination: str = Field(min_length=2, max_length=200)
     pickup_datetime: datetime
-    passengers: int = Field(gt=0, strict=True)
+    passengers: int = Field(gt=0, le=1000, strict=True)
 
     customer_name: str = Field(min_length=2, max_length=200)
     phone: str = Field(min_length=7, max_length=30)
     email: EmailStr | None = Field(default=None, max_length=255)
     notes: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value):
+        from routes.customer_validation import validate_phone
+        return validate_phone(value)
 
     @field_validator("email", "notes", mode="before")
     @classmethod
