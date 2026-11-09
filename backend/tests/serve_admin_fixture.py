@@ -1,0 +1,59 @@
+"""Disposable browser fixture. No hosted database/auth calls. Never deploy.
+Run from backend: .venv/bin/python tests/serve_admin_fixture.py
+"""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from datetime import datetime, timezone
+from io import BytesIO
+import json
+import os
+from unittest.mock import patch
+from urllib.error import HTTPError
+from test_admin_bookings import AdminBookingTests
+from models.safari import SafariPackage
+from models.vehicle_enquiry import VehicleEnquiry
+from routes.safaris import router as safaris
+from routes.bookings import router as bookings
+from routes.vehicle_enquiries import router as enquiries
+from auth import require_admin
+import uvicorn
+
+
+def main():
+    fixture = AdminBookingTests()
+    fixture.setUp()
+    app = fixture.app
+    del app.dependency_overrides[require_admin]
+    for router in (safaris, bookings, enquiries):
+        app.include_router(router)
+    VehicleEnquiry.__table__.create(fixture.engine)
+    with fixture.Session() as db:
+        safari = db.get(SafariPackage, 1)
+        safari.description = 'A wildlife experience in Amboseli.'
+        safari.category = 'wildlife_safari'
+        safari.departure_location = 'Nairobi'
+        safari.duration = 'Two days'
+        safari.pricing_basis = 'per_person'
+        safari.is_published = True
+        db.add(VehicleEnquiry(id=1, vehicle='toyota-noah', pickup_location='Nairobi CBD',
+               destination='Naivasha', pickup_datetime=datetime(2030, 1, 1, 7, 30, tzinfo=timezone.utc),
+               passengers=4, customer_name='Vehicle Customer', phone='0712345678',
+               email='vehicle@example.com', notes='Child seat requested', status='pending'))
+        db.commit()
+    def fake_auth(request, **kwargs):
+        token = request.get_header('Authorization', '').removeprefix('Bearer ')
+        if token not in ('first-admin', 'second-admin', 'outsider'):
+            raise HTTPError('https://example.invalid', 401, 'invalid', {}, BytesIO())
+        return BytesIO(json.dumps({'id': token, 'email': f'{token}@example.test'}).encode())
+    with patch.dict(os.environ, {'SUPABASE_URL': 'https://example.invalid',
+                                'SUPABASE_PUBLISHABLE_KEY': 'fixture',
+                                'ADMIN_USER_IDS': 'first-admin,second-admin'}), patch('auth.urlopen', side_effect=fake_auth):
+        try:
+            uvicorn.run(app, host='127.0.0.1', port=8013)
+        finally:
+            fixture.doCleanups()
+
+
+if __name__ == '__main__':
+    main()

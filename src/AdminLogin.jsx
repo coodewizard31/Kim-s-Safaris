@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabase.js'
-import AdminPrices from './AdminPrices.jsx'
+import AdminDashboard from './AdminDashboard.jsx'
 
 function AdminLogin() {
   const [email, setEmail] = useState('')
@@ -128,11 +128,11 @@ function AdminLogin() {
   }
 
   return (
-    <main className="admin-login">
+    <main className={`admin-login${admin ? ' admin-authenticated' : ''}`}>
       <section aria-labelledby="admin-login-title">
         <a href="/">Return to website</a>
 
-        <h1 id="admin-login-title">Administrator sign-in</h1>
+        <h1 id="admin-login-title">{admin ? 'Administrator dashboard' : 'Administrator sign-in'}</h1>
 
         {checking ? (
           <p role="status">Checking your session…</p>
@@ -140,7 +140,6 @@ function AdminLogin() {
           <>
             <p role="status">Administrator access verified.</p>
             <p>Signed in as {admin.email}</p>
-            <AdminPrices />
 
             <button
               type="button"
@@ -149,6 +148,7 @@ function AdminLogin() {
             >
               {loading ? 'Signing out…' : 'Sign out'}
             </button>
+            <AdminDashboard />
           </>
         ) : (
           <>

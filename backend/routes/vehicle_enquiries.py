@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Literal
 from zoneinfo import ZoneInfo
 
@@ -71,7 +71,8 @@ def create_vehicle_enquiry(
     db: Session = Depends(get_db),
 ):
     new_enquiry = VehicleEnquiry(
-        **enquiry.model_dump(mode="python"),
+        **enquiry.model_dump(mode="python", exclude={"pickup_datetime"}),
+        pickup_datetime=enquiry.pickup_datetime.astimezone(timezone.utc),
         status="pending",
     )
 

@@ -41,3 +41,50 @@ Broader database security remediation remains a prelaunch blocker. Activity logs
 concurrent-edit protection and server-side request idempotency are outside this increment.
 The form disables repeat submissions while a request is pending. After a connection
 failure, check the saved list before retrying because the server could have committed.
+
+# Step 03: administrator status audit
+
+`002_admin_status_audit.py` adds only the `admin_status_audit` table and its
+record-history index. No changes to existing booking, enquiry, safari or payment
+columns are required. The migration contains its own frozen schema definition,
+independent of future application model changes. No new dependencies are required.
+
+Status changes and audit inserts share a single transaction. PostgreSQL row locks
+serialize changes to the same record, preserving the previous status in the audit.
+Repeated saves of the current status create no audit entries. History starts with
+changes made after this feature is enabled. Prior changes are not reconstructed.
+
+The PostgreSQL upgrade enables RLS without public policies and revokes table and
+sequence privileges from PUBLIC and, when present, anon/authenticated. The existing
+backend database role must own the table or have appropriate private privileges and
+RLS access. Browser clients never read audit data directly through Supabase.
+
+Local CLI verification, from backend, with a fresh disposable database filename:
+
+```sh
+.venv/bin/python migrations/002_admin_status_audit.py up --database-url sqlite:////private/tmp/kims-admin-migration-check.sqlite
+.venv/bin/python migrations/002_admin_status_audit.py down --database-url sqlite:////private/tmp/kims-admin-migration-check.sqlite --allow-audit-history-deletion
+.venv/bin/python migrations/002_admin_status_audit.py up --database-url sqlite:////private/tmp/kims-admin-migration-check.sqlite
+```
+
+Use a fresh filename for a new run. The migration deliberately fails if the table
+already exists. Do not run the CLI against the application database for testing.
+The CLI permits only SQLite and loopback PostgreSQL. A reviewed release process
+would call `upgrade(connection)` inside `engine.begin()` for the approved target.
+Do not use `create_tables.py` as a substitute for this migration's security setup.
+
+Rollback drops only the audit table, permanently removing its history. Existing
+booking/enquiry statuses and customer records stay unchanged. Preserve an audit
+backup before a real rollback. Roll back the application status-management changes
+with the migration, because the new status routes require the audit table.
+
+Verification: automated tests run the actual upgrade, write audits through the API,
+roll back, verify business records survive, reapply, and write audits again. The CLI
+up/down/up sequence also passed on isolated SQLite. Local PostgreSQL initialization
+failed with a shared-memory permission error, so PostgreSQL DDL, RLS permissions and
+row locking still require execution against an isolated PostgreSQL instance before
+release. No hosted database connection or live migration was attempted.
+
+Apply the audit migration before enabling this dashboard's status editing against
+an existing database. Do not apply to live Supabase without a separate approved
+release. See `tests/README-admin.md` at the repository root for safe browser review.
