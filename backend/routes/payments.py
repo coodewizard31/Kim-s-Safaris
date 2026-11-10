@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from auth import require_admin
 from database import get_db
 from models.payment import Payment
+from services.payment_provider import configured
 
 
 router = APIRouter(
@@ -20,13 +21,13 @@ async def get_payment_methods():
                 "id": "mpesa",
                 "name": "M-Pesa",
                 "description": "Pay using M-Pesa",
-                "enabled": False
+                "enabled": configured()
             },
             {
-                "id": "visa",
-                "name": "Visa",
-                "description": "Pay using your Visa card",
-                "enabled": False
+                "id": "card",
+                "name": "International card",
+                "description": "Pay by card on sandbox hosted checkout",
+                "enabled": configured()
             }
         ]
     }

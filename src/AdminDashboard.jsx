@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import AdminPayments from './AdminPayments.jsx'
 import AdminOverview from './AdminOverview.jsx'
 import AdminBookings from './AdminBookings.jsx'
 import AdminVehicleEnquiries from './AdminVehicleEnquiries.jsx'
 import AdminPrices from './AdminPrices.jsx'
 
 const pages = [
-  ['overview', 'Overview'], ['bookings', 'Safari Bookings'],
+  ['overview', 'Overview'], ['payments', 'Payments'], ['bookings', 'Safari Bookings'],
   ['enquiries', 'Vehicle Enquiries'], ['experiences', 'Experiences & Pricing'],
 ]
 
@@ -23,6 +24,7 @@ export default function AdminDashboard() {
           onClick={() => openPage(id)}>{title}</button>)}
       </nav>
       <div className="admin-content" key={`${page}-${recordId ?? ''}`}>
+        {page === 'payments' && <AdminPayments />}
         {page === 'overview' && <AdminOverview onOpen={openPage} />}
         {page === 'bookings' && <AdminBookings initialId={recordId} />}
         {page === 'enquiries' && <AdminVehicleEnquiries initialId={recordId} />}

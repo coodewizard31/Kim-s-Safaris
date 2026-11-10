@@ -18,13 +18,14 @@ with patch.dict(os.environ, {"DATABASE_URL": "postgresql+psycopg://test:test@127
     from routes.safaris import router as public_router
 
 
-async def request(app, method, path, payload=None, token=None):
+async def request(app, method, path, payload=None, token=None, headers=None):
     messages = []
     body = json.dumps(payload).encode() if payload is not None else b''
     scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
              "method": method, "scheme": "http", "path": path, "raw_path": path.encode(),
              "query_string": b'', "root_path": '', "headers": [(b'content-type', b'application/json')],
              "server": ('test', 80), "client": ('test', 123)}
+    scope['headers'].extend((k.lower().encode(), v.encode()) for k, v in (headers or {}).items())
     if token:
         scope['headers'].append((b'authorization', f'Bearer {token}'.encode()))
     async def receive():

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import Cars from './Cars.jsx'
+import PaymentCheckout from './PaymentCheckout.jsx'
 import VehicleEnquiry from './VehicleEnquiry.jsx'
 import BookingRequest from './BookingRequest.jsx'
 import './CustomerForms.css'
 
+const sandboxEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_PAYMENT_SANDBOX === 'true'
 
 const categoryLabels = {
   wildlife_safari: 'Wildlife Safari',
@@ -18,6 +20,7 @@ const pricingLabels = {
 
 function Home() {
   const [safaris, setSafaris] = useState([])
+  const [checkoutSafari, setCheckoutSafari] = useState(null)
   const [bookingSafari, setBookingSafari] = useState(null)
   const [reload, setReload] = useState(0)
   const [category, setCategory] = useState('all')
@@ -114,6 +117,7 @@ function Home() {
           </p>
 
           {bookingSafari && <BookingRequest key={bookingSafari.id} safari={bookingSafari} onClose={() => setBookingSafari(null)} />}
+          {sandboxEnabled && <PaymentCheckout key={checkoutSafari?.id || "resume"} safari={checkoutSafari} onClose={() => setCheckoutSafari(null)} />}
 
           <div
             className="safari-filters"
@@ -188,6 +192,7 @@ function Home() {
                           'Pricing basis to be confirmed'}
                       </p>
                     <button type="button" onClick={() => setBookingSafari(safari)}>Request booking</button>
+                    {sandboxEnabled && <button type="button" onClick={() => setCheckoutSafari(safari)}>Book in sandbox</button>}
                     </article>
                   ))}
                 </div>
