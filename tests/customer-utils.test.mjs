@@ -36,3 +36,18 @@ test('ambiguous responses discourage duplicate submissions and never echo raw se
     await assert.rejects(customerRequest('bookings', {}, 'booking_id'), /Check your details/)
   } finally { global.fetch = previous }
 })
+
+test('enquiry validation identifies journey fields without exposing submitted values', async () => {
+  const previous = global.fetch
+  try {
+    global.fetch = async () => new Response(JSON.stringify({ detail: [
+      { loc: ['body', 'pickup_location'], input: 'private pickup' },
+      { loc: ['body', 'destination'], input: 'private destination' },
+    ] }), { status: 422 })
+    await assert.rejects(customerRequest('vehicle-enquiries', {}, 'enquiry_id'), (error) => {
+      assert.match(error.message, /pickup location, destination/)
+      assert.doesNotMatch(error.message, /private/)
+      return true
+    })
+  } finally { global.fetch = previous }
+})

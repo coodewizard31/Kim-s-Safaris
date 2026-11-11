@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
-import Cars from './Cars.jsx'
+import { useEffect, useRef, useState } from 'react'
+import SiteHeader from './SiteHeader.jsx'
+import './Transport.css'
 import PaymentCheckout from './PaymentCheckout.jsx'
-import VehicleEnquiry from './VehicleEnquiry.jsx'
 import BookingRequest from './BookingRequest.jsx'
 import './CustomerForms.css'
 
@@ -22,6 +22,7 @@ function Home() {
   const [safaris, setSafaris] = useState([])
   const [checkoutSafari, setCheckoutSafari] = useState(null)
   const [bookingSafari, setBookingSafari] = useState(null)
+  const bookingTrigger = useRef(null)
   const [reload, setReload] = useState(0)
   const [category, setCategory] = useState('all')
   const [loading, setLoading] = useState(true)
@@ -69,18 +70,7 @@ function Home() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">Skip to main content</a>
-      <header className="site-header">
-        <a className="site-brand" href="#home">
-          Kim’s Safaris
-        </a>
-
-        <nav className="site-nav" aria-label="Main navigation">
-          <a href="#home">Home</a>
-          <a href="#safaris">Explore Experiences</a>
-          <a href="#car-hire">Taxi & Car Hire</a>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main id="main-content" tabIndex={-1}>
         <section
@@ -116,7 +106,10 @@ function Home() {
             Development preview. Packages and prices are test data.
           </p>
 
-          {bookingSafari && <BookingRequest key={bookingSafari.id} safari={bookingSafari} onClose={() => setBookingSafari(null)} />}
+          {bookingSafari && <BookingRequest key={bookingSafari.id} safari={bookingSafari} onClose={() => {
+            setBookingSafari(null)
+            bookingTrigger.current?.focus()
+          }} />}
           {sandboxEnabled && <PaymentCheckout key={checkoutSafari?.id || "resume"} safari={checkoutSafari} onClose={() => setCheckoutSafari(null)} />}
 
           <div
@@ -191,7 +184,10 @@ function Home() {
                         {pricingLabels[safari.pricing_basis] ||
                           'Pricing basis to be confirmed'}
                       </p>
-                    <button type="button" onClick={() => setBookingSafari(safari)}>Request booking</button>
+                    <button type="button" onClick={(event) => {
+                      bookingTrigger.current = event.currentTarget
+                      setBookingSafari(safari)
+                    }}>Request booking</button>
                     {sandboxEnabled && <button type="button" onClick={() => setCheckoutSafari(safari)}>Book in sandbox</button>}
                     </article>
                   ))}
@@ -200,8 +196,10 @@ function Home() {
             </>
           )}
         </section>
-              <Cars />
-            <VehicleEnquiry />
+        <section className="transport-teaser" id="car-hire" aria-labelledby="transport-teaser-title">
+          <div className="transport-teaser__art" aria-hidden="true"><span>Malindi · Watamu</span><p>The journey<br />starts here.</p><svg viewBox="0 0 400 90" focusable="false"><path d="M0 70C90 70 60 10 160 20S230 85 400 25" /></svg></div>
+          <div><p className="car-hire__eyebrow">Beyond the safari</p><h2 id="transport-teaser-title">Your route. Your next stop.</h2><p>Planning a transfer or a coastal journey? Browse vehicle options and send your trip details for a quote.</p><a className="transport-action" href="/transport">Explore transport & car hire</a><p className="transport-small">Availability and pricing confirmed before booking.</p></div>
+        </section>
       </main>
     </>
   )

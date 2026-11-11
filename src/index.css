@@ -127,17 +127,20 @@ section[id] { scroll-margin-top: 24px; }
   color: var(--text);
   font-size: 14px;
 }
-.appearance-bar label { font-weight: 600; }
-.appearance-bar select {
-  min-height: 44px;
-  max-width: 100%;
-  padding: 8px 12px;
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
   border: 1px solid var(--input-border);
-  border-radius: 10px;
+  border-radius: 50%;
   background: var(--input-bg);
   color: var(--text);
   cursor: pointer;
 }
+.theme-toggle:hover { background: var(--surface-alt); }
 @media (max-width: 600px) {
   .appearance-bar { padding: 8px 24px; }
 }

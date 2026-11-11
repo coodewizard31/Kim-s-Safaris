@@ -1,57 +1,25 @@
-const vehicles = [
-  {
-    id: 'toyota-aqua',
-    name: 'Toyota Aqua',
-    description: 'An option for local journeys and transfer enquiries.',
-  },
-  {
-    id: 'toyota-wish',
-    name: 'Toyota Wish',
-    description: 'An option for family travel and coastal journeys.',
-  },
-  {
-    id: 'toyota-noah',
-    name: 'Toyota Noah',
-    description: 'An option for group travel and transfer enquiries.',
-  },
-  {
-    id: 'bus',
-    name: 'Bus',
-    description: 'An option for larger groups. Vehicle size requires confirmation.',
-  },
-]
+import { vehicles } from './lib/vehicles.js'
+import VehicleImage from './VehicleImage.jsx'
 
-function Cars() {
-  return (
-    <section
-      className="car-hire"
-      id="car-hire"
-      aria-labelledby="car-hire-title"
-    >
-      <p className="car-hire__eyebrow">Travel along the coast</p>
-      <h2 id="car-hire-title">Taxi & Car Hire</h2>
-
-      <p className="car-hire__intro">
-        Explore vehicle options for journeys around Malindi and Watamu.
-        Request a quote for your route and travel dates.
-      </p>
-
-      <p className="car-hire__notice">
-        Development preview. Vehicle availability, driver arrangements,
-        passenger capacity, luggage space, and rates require confirmation.
-      </p>
-
-      <div className="car-hire__grid">
-        {vehicles.map((vehicle) => (
-          <article className="vehicle-card" key={vehicle.id}>
-            <h3>{vehicle.name}</h3>
-            <p>{vehicle.description}</p>
-            <p className="vehicle-card__price">Price on request</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  )
+export default function Cars({ selectedVehicle, onSelect }) {
+  return <section className="car-hire" id="vehicles" aria-labelledby="car-hire-title">
+    <div className="transport-section-heading">
+      <p className="car-hire__eyebrow">TRANSPORT &amp; CAR HIRE</p>
+      <h2 id="car-hire-title">Find the right vehicle for your journey.</h2>
+      <p className="car-hire__intro">Explore our vehicle options and choose what suits your trip. Not sure which one to pick? Tell us where you're going, and we'll help you decide.</p>
+    </div>
+    <div className="car-hire__grid">
+      {vehicles.map((vehicle) => <article className="vehicle-card" key={vehicle.id}>
+        <VehicleImage vehicle={vehicle} />
+        <div className="vehicle-card__body">
+          <h3>{vehicle.name}</h3><p>{vehicle.description}</p>
+          <dl><dt>Seating capacity</dt><dd>{vehicle.capacity ?? 'To be confirmed'}</dd></dl>
+          <p className="vehicle-card__price">Quote on request</p>
+          <button className="transport-action" type="button" aria-pressed={selectedVehicle === vehicle.id} onClick={() => onSelect(vehicle.id)}>Choose {vehicle.name}</button>
+        </div>
+      </article>)}
+    </div>
+    <p className="car-hire__notice">Vehicle availability, capacity, luggage space and rates are confirmed when you request a quote.</p>
+    <div className="transport-recommendation"><div><h3>Not sure which vehicle fits?</h3><p>Tell us your passenger count, luggage needs and route. We’ll help you choose.</p></div><button className="transport-action transport-action--secondary" type="button" onClick={() => onSelect('help-me-choose')}>Help me choose</button></div>
+  </section>
 }
-
-export default Cars

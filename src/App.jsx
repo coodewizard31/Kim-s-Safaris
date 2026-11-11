@@ -1,6 +1,8 @@
-import Home from './Home.jsx'
-import AdminLogin from './AdminLogin.jsx'
 import './App.css'
+import Contact from './Contact.jsx'
+import Home from './Home.jsx'
+import Transport from './Transport.jsx'
+import AdminLogin from './AdminLogin.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 
 function App() {
@@ -9,7 +11,7 @@ function App() {
   return (
     <>
       <ThemeToggle />
-      {path === '/admin' ? <AdminLogin /> : <Home />}
+      {path === '/admin' ? <AdminLogin /> : path === '/transport' ? <Transport /> : path === '/contact' ? <Contact /> : <Home />}
     </>
   )
 }

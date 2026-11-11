@@ -23,7 +23,7 @@ export async function customerRequest(path, payload, idField) {
   }
   if (!response.ok) {
     if (response.status === 422) {
-      const labels = { email: 'email address', phone: 'phone number', travel_date: 'travel date', customer_name: 'name', number_of_guests: 'number of guests', pickup_datetime: 'pickup date and time', passengers: 'number of passengers' }
+      const labels = { email: 'email address', phone: 'phone number', travel_date: 'travel date', customer_name: 'name', number_of_guests: 'number of guests', pickup_datetime: 'pickup date and time', passengers: 'number of passengers', pickup_location: 'pickup location', destination: 'destination', vehicle: 'preferred vehicle', notes: 'journey details', safari_package_id: 'experience' }
       const fields = [...new Set((Array.isArray(data.detail) ? data.detail : []).map((item) => labels[item.loc?.at(-1)]).filter(Boolean))]
       throw new Error(`Check your details${fields.length ? `: ${fields.join(', ')}` : ''}. Use a valid email and phone number, future travel date and whole number of travellers.`)
     }

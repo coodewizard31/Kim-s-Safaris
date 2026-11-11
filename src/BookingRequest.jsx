@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { kenyaDate } from './lib/customerRequest.js'
 import useCustomerSubmit from './lib/useCustomerSubmit.js'
+import { safariPrice } from './lib/safariPrice.js'
 
 export default function BookingRequest({ safari, onClose }) {
   const heading = useRef(null)
@@ -16,6 +17,7 @@ export default function BookingRequest({ safari, onClose }) {
       <p>Keep this reference for follow-up. This page does not send a confirmation email.</p>
     </div> : <>
       <p>Departure: {safari.departure_location || 'To be confirmed'}. Duration: {safari.duration || 'To be confirmed'}.</p>
+      <p>Listed price: {safariPrice(safari)}. Kim will confirm your final quote.</p>
       <p>Kim will confirm availability and the final quote before you pay. Full payment or a deposit will be available once arrangements are confirmed. The deposit amount and payment methods are pending confirmation.</p>
       <form onSubmit={(event) => {
         event.preventDefault()
