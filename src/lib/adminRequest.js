@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { apiUrl } from './apiUrl.js'
 
 async function adminRequest(path, options = {}) {
   const { data, error } = await supabase.auth.getSession()
@@ -7,7 +8,7 @@ async function adminRequest(path, options = {}) {
     throw new Error('Your session has expired. Sign out and sign in again.')
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...options,
     headers: {
       'Content-Type': 'application/json',

@@ -10,9 +10,11 @@ from database import get_db
 from models.booking import Booking
 from models.safari import SafariPackage
 from services.customer_replay import prior_request, request_digest, save_request
+from routes.customer_limits import LimitedCustomerRoute
 
 
 router = APIRouter(
+    route_class=LimitedCustomerRoute,
     prefix="/bookings",
     tags=["Bookings"],
 )

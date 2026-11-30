@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { apiUrl } from './lib/apiUrl.js'
 import SiteHeader from './SiteHeader.jsx'
 import './Transport.css'
 import PaymentCheckout from './PaymentCheckout.jsx'
@@ -33,7 +34,7 @@ function Home() {
 
     async function loadSafaris() {
       try {
-        const response = await fetch('/api/safaris/', {
+        const response = await fetch(apiUrl('/api/safaris/'), {
           signal: controller.signal,
         })
 

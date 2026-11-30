@@ -15,10 +15,12 @@ export default function BookingRequest({ safari, onClose }) {
       <p>{safari.name}, {result.travel_date}, {result.number_of_guests} guests.</p>
       <p>Kim will confirm availability, departure details, the final quote and payment arrangements using your contact details. Your booking is not yet confirmed. No payment has been taken.</p>
       <p>Keep this reference when you <a href="/contact">contact Kim</a>.</p>
+      <p>This page does not send a confirmation email.</p>
     </div> : <>
       <p>Departure: {safari.departure_location || 'To be confirmed'}. Duration: {safari.duration || 'To be confirmed'}.</p>
       <p>Listed price: {safariPrice(safari)}.</p>
       <p>Kim will confirm availability and the final quote. Sending this request does not reserve your trip or take payment.</p>
+      <p>If you sent a request and lost the confirmation, <a href="/contact">contact Kim</a> before sending another.</p>
       <form onSubmit={(event) => {
         event.preventDefault()
         const values = Object.fromEntries(new FormData(event.currentTarget))

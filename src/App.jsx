@@ -21,6 +21,7 @@ function App() {
   useEffect(() => {
     document.title = title
     if (Object.hasOwn(pageTitles, path) && path !== '/admin') return
+    if (document.head.querySelector('meta[name="robots"]')) return
     const robots = document.createElement('meta')
     robots.name = 'robots'
     robots.content = 'noindex'

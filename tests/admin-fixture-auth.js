@@ -1,4 +1,3 @@
-export const authModule = `
 const session = () => {
   const id = localStorage.getItem('fixture-admin')
   return id ? { access_token: id } : null
@@ -15,4 +14,3 @@ export const supabase = { auth: {
   },
   signOut: async () => { localStorage.removeItem('fixture-admin'); return { error: null } },
 } }
-`

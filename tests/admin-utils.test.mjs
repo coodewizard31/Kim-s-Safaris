@@ -6,6 +6,7 @@ import { kenyaTime, travelDate } from '../src/lib/adminFormat.js'
 
 const source = (await readFile(new URL('../src/lib/adminRequest.js', import.meta.url), 'utf8'))
   .replace("import { supabase } from './supabase.js'", 'const supabase = { auth: { getSession: () => globalThis.adminTestSession() } }')
+  .replace("'./apiUrl.js'", JSON.stringify(new URL('../src/lib/apiUrl.js', import.meta.url).href))
 const { default: adminRequest } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)
 const originalFetch = globalThis.fetch
 

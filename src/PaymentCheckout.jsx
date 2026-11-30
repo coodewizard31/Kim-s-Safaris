@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { apiUrl } from './lib/apiUrl.js'
 import './PaymentCheckout.css'
 
 const storageKey = 'kims-sandbox-checkout'
@@ -14,7 +15,7 @@ export default function PaymentCheckout({ safari, onClose }) {
   const [error, setError] = useState('')
 
   async function request(path, options = {}) {
-    const response = await fetch(`/api/payments/${path}`, options)
+    const response = await fetch(apiUrl(`/api/payments/${path}`), options)
     const data = await response.json()
     if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Check your booking details and try again.')
     return data

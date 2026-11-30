@@ -119,3 +119,16 @@ local PostgreSQL databases. These results do not verify hosted database settings
 For the local SQLite fixture, Uvicorn uses asyncio explicitly. Verify request
 recovery by dropping the first successful response in the browser and submitting
 again from the same review screen. Check for one record and the original reference.
+
+## Repeatable release browser tests
+
+`npm run test:e2e` starts its own disposable API and builds a mock-auth frontend.
+The API uses a temporary file-backed SQLite database with separate pooled
+connections, not one shared in-memory connection. Restarting clears its records.
+Both payment flags are forced false, dotenv loading is disabled, and access logs
+are disabled. Do not deploy the fixture or `dist-e2e`.
+
+The suite covers lost responses, stable request references, changed-details
+blocking after uncertain receipt, admin management/audit, unauthorised access,
+mobile/desktop layouts, themes, fonts, images and HTTP routing. See
+`docs/render-deployment.md` for commands, configuration and verification limits.

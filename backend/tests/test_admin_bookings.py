@@ -22,7 +22,9 @@ spec.loader.exec_module(audit_migration)
 
 class AdminBookingTests(unittest.TestCase):
     def setUp(self):
-        self.engine = create_engine('sqlite://', connect_args={'check_same_thread': False}, poolclass=StaticPool)
+        database_url = getattr(self, 'database_url', 'sqlite://')
+        options = {'poolclass': StaticPool} if database_url == 'sqlite://' else {}
+        self.engine = create_engine(database_url, connect_args={'check_same_thread': False}, **options)
         SafariPackage.__table__.create(self.engine)
         Booking.__table__.create(self.engine)
         with self.engine.begin() as connection:

@@ -16,9 +16,11 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models.vehicle_enquiry import VehicleEnquiry
 from services.customer_replay import prior_request, request_digest, save_request
+from routes.customer_limits import LimitedCustomerRoute
 
 
 router = APIRouter(
+    route_class=LimitedCustomerRoute,
     prefix="/vehicle-enquiries",
     tags=["Vehicle Enquiries"]
 )

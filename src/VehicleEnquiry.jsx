@@ -43,7 +43,9 @@ function VehicleEnquiry({ selectedVehicle, onVehicleChange, selectRef, onLockedC
         <p>{review.pickup_location} to {review.destination}, {reviewValue('pickup_datetime', review.pickup_datetime)} EAT. {review.passengers} passengers.</p>
         <p>Kim will contact you to confirm vehicle availability, your journey details, the quote and payment arrangements. Your vehicle is not yet reserved. No payment has been taken.</p>
         <p>Keep this reference when you <a href="/contact">contact Kim</a>.</p>
+        <p>This page does not send a confirmation email.</p>
       </div> : <>
+      <p>If you sent an enquiry and lost the confirmation, <a href="/contact">contact Kim</a> before sending another.</p>
       <form ref={form} hidden={Boolean(review)} aria-busy={busy} onSubmit={(event) => {
         event.preventDefault()
         const values = enquiryPayload(new FormData(event.currentTarget))

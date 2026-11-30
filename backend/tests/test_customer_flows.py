@@ -113,6 +113,30 @@ class CustomerFlowTests(unittest.TestCase):
         self.assertNotIn('private-invalid-address', str(data))
         self.assertNotIn('input', str(data))
 
+    def test_failed_save_can_retry_same_key_without_losing_request(self):
+        for path, payload, model, field in (
+            ('/bookings/', self.booking, Booking, 'booking_id'),
+            ('/vehicle-enquiries/', self.enquiry, VehicleEnquiry, 'enquiry_id'),
+        ):
+            with self.subTest(path=path):
+                headers = {'Idempotency-Key': str(uuid4())}
+                with patch('sqlalchemy.orm.Session.commit', side_effect=RuntimeError('private failure')):
+                    self.assertEqual(self.call(path, payload, headers=headers)[0], 500)
+                saved = self.call(path, payload, headers=headers)
+                self.assertEqual(saved[0], 201)
+                self.assertEqual(self.call(path, payload, headers=headers)[1][field], saved[1][field])
+                with self.Session() as db:
+                    self.assertEqual(db.query(model).count(), 1)
+
+    def test_invalid_request_keys_never_write_customer_records(self):
+        for path, payload in (('/bookings/', self.booking), ('/vehicle-enquiries/', self.enquiry)):
+            for key in ('invalid', '1', 'a' * 1000):
+                with self.subTest(path=path, key=key):
+                    self.assertEqual(self.call(path, payload, headers={'Idempotency-Key': key})[0], 422)
+        with self.Session() as db:
+            self.assertEqual(db.query(Booking).count(), 0)
+            self.assertEqual(db.query(VehicleEnquiry).count(), 0)
+
     def test_failed_save_rolls_back(self):
         for path, payload, model in (('/bookings/', self.booking, Booking), ('/vehicle-enquiries/', self.enquiry, VehicleEnquiry)):
             with patch('sqlalchemy.orm.Session.commit', side_effect=RuntimeError('private failure')):

@@ -17,6 +17,6 @@ def install_customer_security(app):
         response = await call_next(request)
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'no-referrer'
-        if request.url.path.split('/')[1] in {'admin', 'bookings', 'vehicle-enquiries', 'payments'}:
+        if request.url.path.split('/')[1] in {'admin', 'bookings', 'vehicle-enquiries', 'payments', 'ready'}:
             response.headers['Cache-Control'] = 'no-store'
         return response

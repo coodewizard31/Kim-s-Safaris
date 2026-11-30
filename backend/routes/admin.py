@@ -14,9 +14,11 @@ from models.safari import SafariPackage
 from models.booking import Booking
 from models.vehicle_enquiry import VehicleEnquiry
 from models.admin_status_audit import AdminStatusAudit
+from routes.customer_limits import LimitedCustomerRoute
 
 
 router = APIRouter(
+    route_class=LimitedCustomerRoute,
     prefix="/admin",
     tags=["Administrator"],
 )

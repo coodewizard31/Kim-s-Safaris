@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { apiUrl } from './lib/apiUrl.js'
 import { supabase } from './lib/supabase.js'
 import AdminDashboard from './AdminDashboard.jsx'
 
@@ -49,7 +50,7 @@ function AdminLogin() {
   }, [])
 
   async function verifyAdmin(accessToken, signal) {
-    const response = await fetch('/api/admin/me', {
+    const response = await fetch(apiUrl('/api/admin/me'), {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
