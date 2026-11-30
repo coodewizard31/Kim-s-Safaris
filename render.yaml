@@ -1,0 +1,82 @@
+# Preparation only. Importing this Blueprint creates hosting resources.
+# Do not sync it until staging settings, migration history and costs are approved.
+services:
+  - type: web
+    name: kims-safaris-api
+    runtime: python
+    rootDir: backend
+    autoDeploy: false
+    buildCommand: pip install -r requirements.txt
+    startCommand: python render_start.py
+    healthCheckPath: /ready
+    envVars:
+      - key: PYTHON_DOTENV_DISABLED
+        value: "1"
+      - key: PAYMENTS_ENABLED
+        value: "false"
+      - key: PAYMENTS_SANDBOX_AUTHORIZED
+        value: "false"
+      - key: CUSTOMER_RATE_LIMITS_ENABLED
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: ADMIN_USER_IDS
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: FORWARDED_ALLOW_IPS
+        sync: false
+  - type: web
+    name: kims-safaris-website
+    runtime: static
+    autoDeploy: false
+    buildCommand: npm ci && node scripts/check-render-build.mjs && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: PUBLIC_SITE_ORIGIN
+        value: https://kimsafaris.com
+      - key: SITE_INDEXING_ENABLED
+        value: "false"
+      - key: VITE_ENABLE_PAYMENT_SANDBOX
+        value: "false"
+      - key: VITE_API_ORIGIN
+        sync: false
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+    routes:
+      - type: rewrite
+        source: /transport
+        destination: /transport/index.html
+      - type: rewrite
+        source: /contact
+        destination: /contact/index.html
+      - type: rewrite
+        source: /admin
+        destination: /admin/index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /admin*
+        name: X-Robots-Tag
+        value: noindex, nofollow

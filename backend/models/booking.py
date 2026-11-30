@@ -7,6 +7,9 @@ from database import Base
 class Booking(Base):
     __tablename__ = "bookings"
 
+    request_key = Column(String(36), unique=True)
+    request_digest = Column(String(64))
+
     id = Column(Integer, primary_key=True, index=True)
 
     customer_name = Column(String(200), nullable=False)

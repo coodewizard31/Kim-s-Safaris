@@ -1,0 +1,85 @@
+/* Customer transport surfaces use the existing palette and font tokens. */
+.site-nav [aria-current='page'] { text-decoration: underline; text-underline-offset: 6px; font-weight: 700; }
+.transport-hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(2rem, 5vw, 5rem); padding: 64px 8%; align-items: center; }
+.transport-hero h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.12; letter-spacing: -.04em; margin-bottom: 24px; }
+.transport-hero p, .transport-teaser p { line-height: 1.75; max-width: 62ch; }
+.transport-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 28px; }
+.transport-action { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 14px 22px; border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-text); text-decoration: none; font-weight: 700; cursor: pointer; text-align: center; }
+.transport-action:hover { background: var(--accent-hover); }
+.transport-action--secondary { background: var(--surface); border-color: var(--input-border); color: var(--text); }
+.transport-action[aria-pressed='true'] { outline: 3px solid var(--text); outline-offset: 3px; }
+.transport-process { padding: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; }
+.transport-process ol { margin: 24px 0; padding-left: 24px; display: grid; gap: 24px; }
+.transport-process li { padding-left: 10px; }
+.transport-process strong, .transport-process span { display: block; }
+.transport-process span { color: var(--muted); line-height: 1.6; margin-top: 6px; }
+.transport-process > p:last-child { border-top: 1px solid var(--border); padding-top: 20px; font-size: .9rem; }
+.transport-section-heading { max-width: 760px; margin-bottom: 32px; text-align: left; }
+.transport-section-heading .car-hire__eyebrow { margin: 0 0 12px; }
+.transport-section-heading h2 { margin: 0 0 16px; font-size: clamp(2rem, 3.5vw, 3rem); line-height: 1.2; }
+.transport-section-heading .car-hire__intro { max-width: 65ch; margin: 0; }
+.car-hire .car-hire__notice { margin: 24px 0 0; font-size: .875rem; color: var(--muted); }
+.car-hire .vehicle-card { overflow: hidden; padding: 0; display: flex; flex-direction: column; }
+.car-hire .vehicle-photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-bottom: 1px solid var(--border); }
+.vehicle-photo--placeholder { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; gap: 8px; background: var(--detail-bg); color: var(--muted); text-align: center; font-size: .8rem; }
+.vehicle-photo svg { width: 80%; max-width: 240px; fill: none; stroke: currentColor; stroke-width: 2; }
+.vehicle-photo__note { font-size: .7rem; }
+.vehicle-card__body { padding: 24px; display: flex; flex-direction: column; flex: 1; }
+.vehicle-card__body h3 { font-size: 1.25rem; }
+.vehicle-card__body dl { margin-block: 24px 0; font-size: .85rem; line-height: 1.6; }
+.vehicle-card__body dt { color: var(--muted); }
+.vehicle-card__body dd { margin: 0; font-weight: 600; }
+.vehicle-card__body .vehicle-card__price { margin-block: 20px; }
+.vehicle-card__body button { width: 100%; margin-top: auto; font-size: .85rem; }
+.transport-recommendation { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 28px; margin-top: 32px; border: 1px solid var(--border); border-radius: 20px; }
+.transport-recommendation h3 { margin-block: 0 8px; }
+.transport-recommendation p { line-height: 1.7; }
+.transport-recommendation button { flex-shrink: 0; }
+.vehicle-enquiry form { max-width: 960px; gap: 36px; padding: clamp(20px, 4vw, 40px); }
+.vehicle-enquiry fieldset { display: block; }
+.vehicle-enquiry legend { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 600; padding: 0 0 20px; }
+.enquiry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+.enquiry-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.enquiry-field--wide { grid-column: 1 / -1; }
+.vehicle-enquiry .enquiry-field label { margin-top: 0; font-size: .9rem; }
+.vehicle-enquiry fieldset > p { margin-top: 24px; }
+.enquiry-progress { display: flex; flex-wrap: wrap; list-style: none; padding: 0; gap: 12px; margin: 0 0 32px; font-size: .85rem; }
+.enquiry-progress li { padding: 12px 16px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.enquiry-progress [aria-current='step'] { color: var(--active-text); background: var(--active-bg); border-color: var(--active-bg); font-weight: 700; }
+.vehicle-enquiry .customer-review, .transport-confirmation { padding: clamp(20px, 4vw, 40px); border: 1px solid var(--border); border-radius: 24px; background: var(--surface); max-width: 960px; }
+.vehicle-enquiry .customer-review h3, .transport-confirmation h3 { margin-top: 0; }
+.vehicle-enquiry .customer-review p, .transport-confirmation p { line-height: 1.8; margin-block: 16px; }
+.vehicle-enquiry .customer-review dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-block: 24px; border-block: 1px solid var(--border); }
+.vehicle-enquiry .customer-review dt { font-size: .85rem; color: var(--muted); }
+.vehicle-enquiry .customer-review dd { margin: 8px 0 0; }
+.vehicle-enquiry [role='alert'] { margin-top: 24px; color: var(--danger); max-width: 65ch; line-height: 1.75; }
+.transport-teaser { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 72px); padding: 72px 8%; align-items: center; background: var(--surface-alt); }
+.transport-teaser h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; margin-bottom: 24px; }
+.transport-teaser .transport-action { margin-block: 28px 16px; }
+.transport-small { font-size: .85rem; color: var(--muted); }
+.transport-teaser__art { padding: 40px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); overflow: hidden; color: var(--text); }
+.transport-teaser__art span { color: var(--eyebrow); font-weight: 600; }
+.transport-teaser__art p { font-family: var(--font-heading); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.3; margin-top: 24px; }
+.transport-teaser__art svg { width: 100%; height: 90px; margin-top: 24px; fill: none; stroke: var(--eyebrow); stroke-width: 3; stroke-dasharray: 8 8; }
+.transport-footer { display: flex; flex-wrap: wrap; gap: 24px; padding: 32px 8%; border-top: 1px solid var(--border); }
+.safari-card > button { min-height: 48px; margin-top: 20px; padding: 12px 20px; border: 1px solid var(--input-border); border-radius: 999px; background: var(--surface-alt); color: var(--text); font-weight: 700; cursor: pointer; }
+@media (max-width: 900px) { .transport-hero, .transport-teaser { grid-template-columns: 1fr; } .transport-recommendation { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 600px) { .transport-hero, .transport-teaser { padding: 40px 24px; } .transport-process, .transport-teaser__art { padding: 24px; } .enquiry-fields, .vehicle-enquiry .customer-review dl { grid-template-columns: 1fr; } .vehicle-enquiry .customer-review button { width: 100%; margin-inline: 0; } .transport-actions { align-items: stretch; flex-direction: column; } .transport-actions > a { text-align: center; } }
+
+.transport-text-action { padding: 12px 0; min-height: 48px; background: none; border: 0; color: var(--text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; text-align: left; }
+.transport-text-action:disabled { opacity: .6; cursor: not-allowed; }
+
+.car-hire .car-hire__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.car-hire .vehicle-card { min-width: 0; }
+.car-hire .vehicle-photo { height: auto; object-fit: contain; background: var(--surface-alt); }
+.vehicle-card__body { padding: clamp(16px, 1.8vw, 24px); overflow-wrap: anywhere; }
+.vehicle-card__body h3 { font-size: 1.25rem; }
+.contact-page { padding: clamp(40px, 6vw, 80px) 8%; }
+.contact-page h1 { font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 24px; }
+.contact-page p { line-height: 1.75; max-width: 65ch; }
+.contact-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-block: 40px; }
+.contact-methods > div { padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; min-width: 0; overflow-wrap: anywhere; }
+.contact-methods dt { font-weight: 700; margin-bottom: 16px; }
+.contact-methods dd { margin: 0; line-height: 1.75; }
+@media (max-width: 1023px) { .car-hire .car-hire__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .contact-methods { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .car-hire .car-hire__grid { grid-template-columns: minmax(0, 1fr); } .contact-page { padding-inline: 24px; } }
