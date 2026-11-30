@@ -21,7 +21,8 @@ Frontend public settings:
 - `PUBLIC_SITE_ORIGIN=https://kimsafaris.com` supplies canonical and social URLs.
 - `SITE_INDEXING_ENABLED=false` keeps staging/preview builds unindexed. Change this
   deliberately for the approved public release. Admin is always noindex and absent
-  from the sitemap. Staging also needs access restriction, not robots rules alone.
+  from the sitemap. The approved Free staging website is public and must contain
+  fictional data only. Robots rules do not provide access restriction.
 - `VITE_ENABLE_PAYMENT_SANDBOX=false`.
 
 Render runs the build configuration check before producing the frontend. Missing
@@ -39,9 +40,18 @@ Backend settings belong in Render's private environment/secret-file controls:
   frontend origin when testing. Browser cookies are not enabled by CORS. Administrator
   records still require a valid bearer and the server-side account allowlist.
 - `ALLOWED_HOSTS`: the exact API hostname(s), not a wildcard.
-- `FORWARDED_ALLOW_IPS`: verified Render ingress proxy IPs/CIDRs. Do not invent ranges
-  or use `*`. Verify the actual proxy chain on staging before opening submissions.
-  Client-supplied forwarded headers must not control rate-limit identities.
+- `RENDER_PROXY_MODE=local-edge-headers`: Render-specific ingress policy. The platform
+  must supply `RENDER=true`. Do not set `FORWARDED_ALLOW_IPS` or enable Uvicorn's
+  generic proxy-header processing. A credential-free Frankfurt Free service probe on
+  30 November 2026 observed a localhost peer, preserved caller-supplied X-Forwarded-For,
+  overwritten True-Client-IP and HTTPS scheme, and matching CF-Connecting-IP. A forged
+  CF-Connecting-IP request was rejected at the edge. These observations are scoped
+  to the tested public onrender.com path, not a guarantee about every Render path.
+  `render_proxy.py` accepts a single matching pair of public visitor addresses and
+  HTTPS protocol only from localhost. It ignores X-Forwarded-For. Unexpected peer,
+  missing, duplicate or inconsistent edge headers return 503 rather than trusting
+  an unverified identity. Only local GET/HEAD health probes bypass edge headers.
+  Repeat the public spoofing tests on the actual API and after ingress/domain changes.
 - `CUSTOMER_RATE_LIMITS_ENABLED=true`, after applying migration 005 and its runtime
   grants. Ordinary requests reuse its durable counter storage, without enabling
   payment routes. Missing counter storage fails closed.

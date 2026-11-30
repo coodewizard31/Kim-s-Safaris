@@ -30,8 +30,8 @@ services:
         sync: false
       - key: ALLOWED_HOSTS
         sync: false
-      - key: FORWARDED_ALLOW_IPS
-        sync: false
+      - key: RENDER_PROXY_MODE
+        value: local-edge-headers
   - type: web
     name: kims-safaris-website
     runtime: static

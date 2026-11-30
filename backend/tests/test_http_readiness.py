@@ -99,10 +99,10 @@ class HttpReadinessTests(unittest.TestCase):
         settings = dict(DATABASE_URL='postgresql+psycopg://runtime:secret@db.example.test/app?sslmode=verify-full',
                         SUPABASE_URL='https://auth.example.test', SUPABASE_PUBLISHABLE_KEY='public', ADMIN_USER_IDS='admin',
                         CORS_ALLOWED_ORIGINS='https://kimsafaris.com', ALLOWED_HOSTS='api.example.test',
-                        FORWARDED_ALLOW_IPS='127.0.0.1', CUSTOMER_RATE_LIMITS_ENABLED='true',
+                        RENDER='true', RENDER_PROXY_MODE='local-edge-headers', CUSTOMER_RATE_LIMITS_ENABLED='true',
                         PAYMENTS_ENABLED='false', PAYMENTS_SANDBOX_AUTHORIZED='false')
         validate_settings(settings)
-        for changed in ({'FORWARDED_ALLOW_IPS': '*'}, {'CORS_ALLOWED_ORIGINS': '*'},
+        for changed in ({'FORWARDED_ALLOW_IPS': '*'}, {'RENDER': 'false'}, {'RENDER_PROXY_MODE': 'other'}, {'CORS_ALLOWED_ORIGINS': '*'},
                         {'PAYMENTS_ENABLED': 'true'}, {'DATABASE_URL': settings['DATABASE_URL'].replace('verify-full', 'require')}):
             with self.subTest(changed=list(changed)):
                 with self.assertRaises(ValueError) as error:
