@@ -100,3 +100,22 @@ The local browser fixture uses the same API routes, request helper and React scr
 with mock authentication only. Real Supabase sign-in and production data were not
 accessed. PostgreSQL migration security and row-lock behavior require isolated
 PostgreSQL verification before release. See backend/migrations/README.md.
+
+## Step 08 audit fixture
+
+The fixture now includes the ordinary read-only payment-record routes and main-app
+customer privacy middleware. Its payment table starts empty, so the Payments tab
+shows “No payments yet” rather than a fixture-only 404. This does not enable payment
+booking creation, checkout or provider calls. For a review without loading dotenv
+settings, start it with:
+
+```sh
+PYTHON_DOTENV_DISABLED=1 PAYMENTS_ENABLED=false .venv/bin/python tests/serve_admin_fixture.py
+```
+
+Step 08 reran all 100 backend tests, including 29 opt-in checks against disposable
+local PostgreSQL databases. These results do not verify hosted database settings.
+
+For the local SQLite fixture, Uvicorn uses asyncio explicitly. Verify request
+recovery by dropping the first successful response in the browser and submitting
+again from the same review screen. Check for one record and the original reference.

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import adminRequest from './lib/adminRequest.js'
 import useAdminData from './lib/useAdminData.js'
 import { kenyaTime, label, travelDate } from './lib/adminFormat.js'
@@ -23,6 +23,8 @@ export default function AdminRecordManager({ kind, initialId = null }) {
   const [confirmation, setConfirmation] = useState(null)
   const [saving, setSaving] = useState(false)
   const saveLock = useRef(false)
+  const detailHeading = useRef(null)
+  const detailTriggers = useRef(new Map())
   const [message, setMessage] = useState('')
   const [saveError, setSaveError] = useState('')
   const { data, loading, error } = useAdminData(`/api/admin/${config.path}`, revision)
@@ -31,6 +33,9 @@ export default function AdminRecordManager({ kind, initialId = null }) {
     !Number.isInteger(record?.id) || !config.statuses.includes(record.status)))
   const visible = records.filter((record) => matchesRecord(record, query, filter))
   const selected = records.find((record) => record.id === selectedId)
+  useEffect(() => {
+    if (selectedId !== null && !loading) detailHeading.current?.focus()
+  }, [selectedId, loading])
 
   function refresh() {
     setConfirmation(null)
@@ -112,6 +117,7 @@ export default function AdminRecordManager({ kind, initialId = null }) {
                     <td>{booking ? record.number_of_guests : record.passengers}</td>
                     <td><span className={`admin-status admin-status-${record.status}`}>{label(record.status)}</span></td>
                     <td><button type="button" aria-label={`View ${config.singular} #${record.id}`} disabled={saving}
+                      ref={(node) => { if (node) detailTriggers.current.set(record.id, node); else detailTriggers.current.delete(record.id) }}
                       onClick={() => { setSelectedId(record.id); setConfirmation(null); setSaveError('') }}>View details</button></td>
                   </tr>
                 ))}</tbody>
@@ -120,8 +126,8 @@ export default function AdminRecordManager({ kind, initialId = null }) {
           )}
           {selected && (
             <div className="admin-record-detail" role="region" aria-labelledby={`${kind}-detail-title`}>
-              <div className="admin-page-heading"><h3 id={`${kind}-detail-title`}>{label(config.singular)} #{selected.id}</h3>
-                <button type="button" disabled={saving} onClick={() => { setSelectedId(null); setConfirmation(null) }}>Close details</button></div>
+              <div className="admin-page-heading"><h3 ref={detailHeading} tabIndex={-1} id={`${kind}-detail-title`}>{label(config.singular)} #{selected.id}</h3>
+                <button type="button" disabled={saving} onClick={() => { detailTriggers.current.get(selectedId)?.focus(); setSelectedId(null); setConfirmation(null) }}>Close details</button></div>
               <dl className="admin-detail-grid">
                 <div><dt>Customer</dt><dd>{selected.customer_name}</dd></div>
                 <div><dt>Email</dt><dd>{selected.email || 'Not provided'}</dd></div>

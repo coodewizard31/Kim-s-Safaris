@@ -7,6 +7,9 @@ from database import Base
 class VehicleEnquiry(Base):
     __tablename__ = "vehicle_enquiries"
 
+    request_key = Column(String(36), unique=True)
+    request_digest = Column(String(64))
+
     id = Column(Integer, primary_key=True, index=True)
 
     vehicle = Column(String(40), nullable=False)

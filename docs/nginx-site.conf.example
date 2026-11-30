@@ -1,0 +1,75 @@
+# Candidate HTTPS origin configuration. Load in nginx's http context.
+# Replace example host, certificate paths, site root and upstream before staging.
+# When a trusted load balancer sits in front, configure its real client IP handling first.
+limit_req_zone $binary_remote_addr zone=kims_customer:10m rate=12r/m;
+
+server {
+    listen 80;
+    server_name safaris.example.invalid;
+    return 308 https://safaris.example.invalid$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name safaris.example.invalid;
+    ssl_certificate /path/to/site/fullchain.pem;
+    ssl_certificate_key /path/to/site/privkey.pem;
+    root /path/to/kims-safaris/dist;
+
+    # Keep customer request URLs and query strings out of the origin access log.
+    access_log off;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header X-Frame-Options DENY always;
+
+    # Exact public app entry points. A missing asset or unknown path stays a 404.
+    location ~ ^/(?:transport|contact)?/?$ {
+        try_files /index.html =404;
+        expires -1;
+    }
+
+    location ~ ^/admin/?$ {
+        try_files /index.html =404;
+        expires -1;
+        add_header X-Robots-Tag noindex always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy no-referrer always;
+        add_header X-Frame-Options DENY always;
+    }
+
+    location ^~ /assets/ {
+        try_files $uri =404;
+        expires 1y;
+    }
+
+    location / {
+        try_files $uri =404;
+    }
+
+    location = /api { return 404; }
+
+    location ~ ^/api/(?:bookings|vehicle-enquiries)/?$ {
+        limit_req zone=kims_customer burst=8 nodelay;
+        limit_req_status 429;
+        client_max_body_size 16k;
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 25s;
+        proxy_redirect $scheme://$host/ /api/;
+        proxy_pass http://127.0.0.1:8000;
+    }
+
+    location /api/ {
+        client_max_body_size 64k;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 25s;
+        proxy_redirect $scheme://$host/ /api/;
+        proxy_pass http://127.0.0.1:8000/;
+    }
+}

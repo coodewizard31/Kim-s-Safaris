@@ -13,6 +13,9 @@ from urllib.error import HTTPError
 from test_admin_bookings import AdminBookingTests
 from models.safari import SafariPackage
 from models.vehicle_enquiry import VehicleEnquiry
+from models.payment import Payment
+from routes.payments import router as payments
+from customer_security import install_customer_security
 from routes.safaris import router as safaris
 from routes.bookings import router as bookings
 from routes.vehicle_enquiries import router as enquiries
@@ -25,9 +28,11 @@ def main():
     fixture.setUp()
     app = fixture.app
     del app.dependency_overrides[require_admin]
-    for router in (safaris, bookings, enquiries):
+    for router in (safaris, bookings, enquiries, payments):
         app.include_router(router)
+    install_customer_security(app)
     VehicleEnquiry.__table__.create(fixture.engine)
+    Payment.__table__.create(fixture.engine)
     with fixture.Session() as db:
         safari = db.get(SafariPackage, 1)
         safari.description = 'A wildlife experience in Amboseli.'
@@ -50,7 +55,8 @@ def main():
                                 'SUPABASE_PUBLISHABLE_KEY': 'fixture',
                                 'ADMIN_USER_IDS': 'first-admin,second-admin'}), patch('auth.urlopen', side_effect=fake_auth):
         try:
-            uvicorn.run(app, host='127.0.0.1', port=8013)
+            # The fixture uses an in-memory SQLite connection across worker threads.
+            uvicorn.run(app, host='127.0.0.1', port=8013, loop='asyncio')
         finally:
             fixture.doCleanups()
 

@@ -76,8 +76,15 @@ connection settings with the owner without printing credentials or changing the
 certificate. Pin reviewed dependency versions and assess registry advisories before
 release. Require strong admin passwords and MFA, account-removal/session procedures,
 HTTPS, restricted deployment origins, log redaction and a retention/deletion policy.
-Public request endpoints also need deployment-level abuse controls and request-size
-limits. Server-side idempotency is not implemented: disabled buttons stop concurrent
-submits in one mounted form, but ambiguous network failures and page reloads still
-require checking with Kim before retrying. No sensitive data enters browser storage
-in the new forms. Existing sandbox storage behavior is preserved for separate review.
+Public request endpoints need deployment-level abuse controls and request-size
+limits. Migration 006 supports server-side replay protection for requests with a
+key. The mounted forms reuse the key when retrying the same details. A reload or
+changed details require checking with Kim before retrying an uncertain request.
+The public forms do not store customer data in browser storage.
+
+## Follow-up verification
+
+Local PostgreSQL authorization checks exercise the dedicated runtime role and
+direct browser-role denial. The hosted review and release checklist lives in
+[prelaunch-acceptance.md](prelaunch-acceptance.md). Keep provider settings disabled
+for the request-only release.

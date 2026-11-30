@@ -42,7 +42,7 @@ function VehicleEnquiry({ selectedVehicle, onVehicleChange, selectRef, onLockedC
         <p>Enquiry #{result.enquiry_id} received. Status: awaiting confirmation.</p>
         <p>{review.pickup_location} to {review.destination}, {reviewValue('pickup_datetime', review.pickup_datetime)} EAT. {review.passengers} passengers.</p>
         <p>Kim will contact you to confirm vehicle availability, your journey details, the quote and payment arrangements. Your vehicle is not yet reserved. No payment has been taken.</p>
-        <p>Keep this reference for follow-up. This page does not send a confirmation email.</p>
+        <p>Keep this reference when you <a href="/contact">contact Kim</a>.</p>
       </div> : <>
       <form ref={form} hidden={Boolean(review)} aria-busy={busy} onSubmit={(event) => {
         event.preventDefault()
@@ -171,7 +171,7 @@ function VehicleEnquiry({ selectedVehicle, onVehicleChange, selectRef, onLockedC
         <button type="button" disabled={busy} onClick={() => setReview(null)}>Edit journey details</button>
         <button type="button" disabled={busy} onClick={() => submit(review)}>{busy ? 'Sending enquiry…' : 'Send transport enquiry'}</button>
       </div>}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{error} <a href="/contact">Contact Kim</a>.</p>}
       </>}
     </section>
   )

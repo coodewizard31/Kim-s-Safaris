@@ -1,9 +1,12 @@
 """Explicit opt-in disposable LOCAL PostgreSQL authorization and route tests."""
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 import importlib.util
 import os
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 import uuid
 from datetime import date, timedelta
 from sqlalchemy import create_engine, event, text
@@ -112,7 +115,8 @@ class PostgreSQLAuthorizationTests(unittest.TestCase):
             with Session() as s: yield s
         app.dependency_overrides[get_db] = db
         app.dependency_overrides[require_admin] = lambda: {'id':'synthetic-admin'}
-        def call(method,path,payload=None): return asyncio.run(request(app,method,path,payload))
+        def call(method,path,payload=None,headers=None):
+            return asyncio.run(request(app,method,path,payload,headers=headers))
         with Session() as s:
             safari = SafariPackage(name='Synthetic Safari',price=100,is_published=True)
             s.add(safari)
@@ -135,6 +139,29 @@ class PostgreSQLAuthorizationTests(unittest.TestCase):
         eid = enquiries['enquiries'][0]['id']
         self.assertEqual(call('PATCH',f'/admin/vehicle-enquiries/{eid}/status',{'status':'contacted'})[0],200)
         self.assertEqual(len(call('GET',f'/admin/vehicle-enquiries/{eid}/history')[1]['history']),1)
+        # Synchronize before the INSERT so both requests observe the unused key.
+        from services.customer_replay import prior_request
+        for path, route, details, model in (
+            ('/bookings/', 'bookings', payload, Booking),
+            ('/vehicle-enquiries/', 'vehicle_enquiries', enquiry, VehicleEnquiry),
+        ):
+            key = str(uuid.uuid4())
+            headers = {'Idempotency-Key': key}
+            barrier = Barrier(2)
+
+            def synchronized_lookup(*args):
+                prior = prior_request(*args)
+                if prior is None:
+                    barrier.wait(timeout=5)
+                return prior
+
+            with patch(f'routes.{route}.prior_request', side_effect=synchronized_lookup):
+                with ThreadPoolExecutor(max_workers=2) as executor:
+                    replies = list(executor.map(lambda _: call('POST', path, details, headers), range(2)))
+            self.assertEqual(replies[0], replies[1])
+            self.assertEqual(replies[0][0], 201)
+            with Session() as s:
+                self.assertEqual(s.query(model).filter_by(request_key=key).count(), 1)
         self.assertEqual(call('GET','/admin/overview')[0],200)
         with Session() as s:
             s.get(SafariPackage,sid).is_published=False

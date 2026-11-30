@@ -14,11 +14,11 @@ export default function BookingRequest({ safari, onClose }) {
       <p>Reference: Booking #{result.booking_id}. Status: awaiting confirmation.</p>
       <p>{safari.name}, {result.travel_date}, {result.number_of_guests} guests.</p>
       <p>Kim will confirm availability, departure details, the final quote and payment arrangements using your contact details. Your booking is not yet confirmed. No payment has been taken.</p>
-      <p>Keep this reference for follow-up. This page does not send a confirmation email.</p>
+      <p>Keep this reference when you <a href="/contact">contact Kim</a>.</p>
     </div> : <>
       <p>Departure: {safari.departure_location || 'To be confirmed'}. Duration: {safari.duration || 'To be confirmed'}.</p>
-      <p>Listed price: {safariPrice(safari)}. Kim will confirm your final quote.</p>
-      <p>Kim will confirm availability and the final quote before you pay. Full payment or a deposit will be available once arrangements are confirmed. The deposit amount and payment methods are pending confirmation.</p>
+      <p>Listed price: {safariPrice(safari)}.</p>
+      <p>Kim will confirm availability and the final quote. Sending this request does not reserve your trip or take payment.</p>
       <form onSubmit={(event) => {
         event.preventDefault()
         const values = Object.fromEntries(new FormData(event.currentTarget))
@@ -43,7 +43,7 @@ export default function BookingRequest({ safari, onClose }) {
         <button type="button" disabled={busy} onClick={() => setReview(null)}>Edit details</button>
         <button type="button" disabled={busy} onClick={() => submit(review)}>{busy ? 'Sending request…' : 'Send booking request'}</button>
       </div>}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{error} <a href="/contact">Contact Kim</a>.</p>}
     </>}
     <button type="button" disabled={busy} onClick={onClose}>{result ? 'Done' : 'Close request'}</button>
   </section>

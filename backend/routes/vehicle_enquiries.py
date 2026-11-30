@@ -1,8 +1,9 @@
 from datetime import datetime, timezone
 from typing import Literal
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -14,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models.vehicle_enquiry import VehicleEnquiry
+from services.customer_replay import prior_request, request_digest, save_request
 
 
 router = APIRouter(
@@ -65,37 +67,39 @@ class VehicleEnquiryCreate(BaseModel):
         if value.tzinfo is None:
             value = value.replace(tzinfo=KENYA_TIME)
 
-        if value <= datetime.now(KENYA_TIME):
-            raise ValueError("Pickup date and time must be in the future")
-
-        return value
+        return value.astimezone(timezone.utc)
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
 def create_vehicle_enquiry(
     enquiry: VehicleEnquiryCreate,
     db: Session = Depends(get_db),
+    idempotency_key: UUID | None = Header(default=None),
 ):
+    key = str(idempotency_key) if idempotency_key is not None else None
+    digest = request_digest(enquiry) if key is not None else None
+    previous = prior_request(db, VehicleEnquiry, key, digest)
+    if previous is not None:
+        return enquiry_confirmation(previous)
+
+    if enquiry.pickup_datetime <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=422, detail=[
+            {"loc": ["body", "pickup_datetime"], "msg": "Pickup date and time must be in the future"}
+        ])
+
     new_enquiry = VehicleEnquiry(
-        **enquiry.model_dump(mode="python", exclude={"pickup_datetime"}),
-        pickup_datetime=enquiry.pickup_datetime.astimezone(timezone.utc),
+        **enquiry.model_dump(mode="python"),
+        request_key=key,
+        request_digest=digest,
         status="pending",
     )
+    saved = save_request(db, new_enquiry, "Unable to save your enquiry. Please try again later.")
+    return enquiry_confirmation(saved)
 
-    db.add(new_enquiry)
 
-    try:
-        db.commit()
-        db.refresh(new_enquiry)
-    except Exception:
-        db.rollback()
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to save your enquiry. Please try again later.",
-        ) from None
-
+def enquiry_confirmation(enquiry):
     return {
         "message": "Enquiry received. Price and availability await confirmation.",
-        "enquiry_id": new_enquiry.id,
-        "status": new_enquiry.status,
+        "enquiry_id": enquiry.id,
+        "status": "pending",
     }

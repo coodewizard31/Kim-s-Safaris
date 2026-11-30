@@ -1,6 +1,7 @@
 """Real local persistence, anonymous customer routes, no configured service calls."""
 import asyncio
 from datetime import date, timedelta
+from uuid import uuid4
 import unittest
 from unittest.mock import patch
 from test_safari_drafts import request, FastAPI, create_engine, sessionmaker, StaticPool, get_db
@@ -35,8 +36,8 @@ class CustomerFlowTests(unittest.TestCase):
         self.enquiry = dict(customer_name=' Test Customer ', phone='+254 700000000', vehicle='help-me-choose',
             pickup_location=' Nairobi ', destination='Naivasha', passengers=4, pickup_datetime='2035-01-01T10:00:00+03:00', email='', notes='')
 
-    def call(self, path, payload, method='POST'):
-        return asyncio.run(request(self.app, method, path, payload))
+    def call(self, path, payload, method='POST', headers=None):
+        return asyncio.run(request(self.app, method, path, payload, headers=headers))
 
     def test_booking_pending_persists_without_payment(self):
         status, data = self.call('/bookings/', self.booking)
@@ -70,6 +71,13 @@ class CustomerFlowTests(unittest.TestCase):
             self.assertIsNone(saved.email)
             self.assertIsNone(saved.notes)
 
+    def test_booking_package_id_requires_a_positive_integer_without_writes(self):
+        for value in (True, False, '1', 1.0, 1.5, 0, -1, None, [], {}):
+            with self.subTest(value=value):
+                self.assertEqual(self.call('/bookings/', {**self.booking, 'safari_package_id': value})[0], 422)
+        with self.Session() as db:
+            self.assertEqual(db.query(Booking).count(), 0)
+
     def test_enquiry_invalid_input_and_no_public_record_listing(self):
         for update in ({'pickup_datetime': '2000-01-01T12:00'}, {'phone': 'abcdefg'}, {'vehicle': 'plane'},
                        {'status': 'completed'}, {'passengers': 1.5}, {'passengers': True}, {'passengers': 1001},
@@ -78,6 +86,27 @@ class CustomerFlowTests(unittest.TestCase):
                 self.assertEqual(self.call('/vehicle-enquiries/', {**self.enquiry, **update})[0], 422)
         for path in ('/vehicle-enquiries/', '/bookings/'):
             self.assertEqual(self.call(path, None, 'GET')[0], 405)
+
+    def test_retries_recover_initial_reference_and_reject_changed_details(self):
+        cases = (
+            ('/bookings/', self.booking, Booking, 'booking_id'),
+            ('/vehicle-enquiries/', self.enquiry, VehicleEnquiry, 'enquiry_id'),
+        )
+        for path, payload, model, id_field in cases:
+            with self.subTest(path=path):
+                headers = {'Idempotency-Key': str(uuid4())}
+                status, first = self.call(path, payload, headers=headers)
+                self.assertEqual(status, 201)
+                with self.Session() as db:
+                    db.get(model, first[id_field]).status = 'cancelled'
+                    db.commit()
+                self.assertEqual(self.call(path, payload, headers=headers), (201, first))
+                self.assertEqual(self.call(path, {**payload, 'customer_name': 'Different'}, headers=headers)[0], 409)
+                second = self.call(path, payload, headers={'Idempotency-Key': str(uuid4())})
+                self.assertEqual(second[0], 201)
+                self.assertNotEqual(second[1][id_field], first[id_field])
+                with self.Session() as db:
+                    self.assertEqual(db.query(model).count(), 2)
 
     def test_validation_does_not_echo_customer_input(self):
         _, data = self.call('/bookings/', {**self.booking, 'email': 'private-invalid-address'})

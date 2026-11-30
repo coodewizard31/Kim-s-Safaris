@@ -8,18 +8,23 @@ export function enquiryPayload(form) {
     pickup_datetime: `${values.pickup_datetime}:00+03:00` }
 }
 
-export async function customerRequest(path, payload, idField) {
+export async function customerRequest(path, payload, idField, requestKey) {
+  const uncertain = requestKey
+    ? 'Receipt is uncertain. Retry with these same details to recover your reference, or contact Kim.'
+    : null
   let response
   try {
     response = await fetch(`/api/${path}/`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(requestKey && { 'Idempotency-Key': requestKey }) },
+      body: JSON.stringify(payload),
     })
   } catch {
-    throw new Error('Connection interrupted. Your request might have been received. Contact Kim before submitting again to avoid a duplicate.')
+    throw new Error(uncertain ?? 'Connection interrupted. Your request might have been received. Contact Kim before submitting again to avoid a duplicate.')
   }
   let data
   try { data = await response.json() } catch {
-    throw new Error('Unable to confirm receipt. Contact Kim before submitting again to avoid a duplicate.')
+    throw new Error(uncertain ?? 'Unable to confirm receipt. Contact Kim before submitting again to avoid a duplicate.')
   }
   if (!response.ok) {
     if (response.status === 422) {
@@ -27,11 +32,12 @@ export async function customerRequest(path, payload, idField) {
       const fields = [...new Set((Array.isArray(data.detail) ? data.detail : []).map((item) => labels[item.loc?.at(-1)]).filter(Boolean))]
       throw new Error(`Check your details${fields.length ? `: ${fields.join(', ')}` : ''}. Use a valid email and phone number, future travel date and whole number of travellers.`)
     }
+    if (response.status === 409) throw new Error('This reference belongs to a request with different details. Contact Kim to confirm receipt.')
     if (response.status === 404) throw new Error('This experience is unavailable. Close this form and choose another experience.')
-    throw new Error('Unable to confirm receipt. Your details are still in the form. Contact Kim before submitting again.')
+    throw new Error(uncertain ?? 'Unable to confirm receipt. Your details are still in the form. Contact Kim before submitting again.')
   }
   if (!Number.isInteger(data?.[idField]) || data[idField] < 1 || data.status !== 'pending') {
-    throw new Error('Unexpected confirmation. Contact Kim before submitting again to avoid a duplicate.')
+    throw new Error(uncertain ?? 'Unexpected confirmation. Contact Kim before submitting again to avoid a duplicate.')
   }
   return data
 }

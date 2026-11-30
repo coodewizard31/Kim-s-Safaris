@@ -192,4 +192,11 @@ function AdminLogin() {
   )
 }
 
-export default AdminLogin
+export default function AdminEntry() {
+  if (supabase) return <AdminLogin />
+  return <main className="contact-page">
+    <h1>Administrator sign-in unavailable</h1>
+    <p>Ask the site administrator to check the sign-in configuration.</p>
+    <p><a href="/">Return to Kim’s Safaris</a></p>
+  </main>
+}
