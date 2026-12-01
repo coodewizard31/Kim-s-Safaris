@@ -44,10 +44,16 @@ class RenderProxyTests(unittest.TestCase):
             await self.wrapped()(scope, receive, send)
         self.assertEqual(asyncio.run(raw_request(nonlocal_peer, headers=EDGE))[0], 503)
 
-    def test_only_local_readiness_requests_bypass_public_edge_headers(self):
+    def test_only_readonly_health_requests_bypass_public_edge_headers(self):
         self.assertEqual(asyncio.run(raw_request(self.wrapped(), path='/ready', method='GET'))[0], 200)
         self.assertEqual(asyncio.run(raw_request(self.wrapped(), path='/ready', method='POST'))[0], 503)
         self.assertEqual(asyncio.run(raw_request(self.wrapped(), path='/bookings/', method='GET'))[0], 503)
+        async def internal_health(scope, receive, send):
+            await self.wrapped()(dict(scope, client=('10.200.27.2', 1)), receive, send)
+        self.assertEqual(asyncio.run(raw_request(internal_health, path='/ready', method='GET'))[0], 200)
+        self.assertEqual(asyncio.run(raw_request(internal_health, path='/health', method='HEAD'))[0], 200)
+        self.assertEqual(asyncio.run(raw_request(internal_health, path='/admin/bookings', method='GET'))[0], 503)
+        self.assertEqual(asyncio.run(raw_request(internal_health, path='/bookings/', method='POST'))[0], 503)
 
     def test_changing_forged_chain_cannot_bypass_durable_limits(self):
         from test_http_readiness import CustomerDurableLimitTests

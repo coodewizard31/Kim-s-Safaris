@@ -22,8 +22,9 @@ class RenderProxyHeaders:
         visitor = values(b'true-client-ip')
         cloudflare = values(b'cf-connecting-ip')
         protocol = values(b'x-forwarded-proto')
-        # Render health probes do not necessarily traverse the public edge.
-        health_probe = local and scope.get('method') in ('GET', 'HEAD') and scope.get('path') in ('/ready', '/health') and not visitor and not cloudflare
+        # Render's internal health checker uses a private peer without edge headers.
+        # These read-only endpoints do not identify visitors or admit submissions.
+        health_probe = scope.get('method') in ('GET', 'HEAD') and scope.get('path') in ('/ready', '/health') and not visitor and not cloudflare
         if health_probe:
             return await self.app(scope, receive, send)
         valid = local and len(visitor) == len(cloudflare) == len(protocol) == 1 and protocol[0] == 'https'

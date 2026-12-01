@@ -50,7 +50,9 @@ Backend settings belong in Render's private environment/secret-file controls:
   `render_proxy.py` accepts a single matching pair of public visitor addresses and
   HTTPS protocol only from localhost. It ignores X-Forwarded-For. Unexpected peer,
   missing, duplicate or inconsistent edge headers return 503 rather than trusting
-  an unverified identity. Only local GET/HEAD health probes bypass edge headers.
+  an unverified identity. GET/HEAD `/ready` and `/health` probes without visitor
+  headers bypass visitor resolution because Render's internal checker connects
+  from a private peer. This exception does not apply to customer/admin endpoints.
   Repeat the public spoofing tests on the actual API and after ingress/domain changes.
 - `CUSTOMER_RATE_LIMITS_ENABLED=true`, after applying migration 005 and its runtime
   grants. Ordinary requests reuse its durable counter storage, without enabling
@@ -62,6 +64,9 @@ Backend settings belong in Render's private environment/secret-file controls:
 rate-limit activation and disabled payments before starting the API. It disables
 application access logs, limits concurrent connections and sets keep-alive timeout.
 Render/edge logs and monitoring still need a separate redaction check.
+The Blueprint start command removes Render's inherited `FORWARDED_ALLOW_IPS=*`
+before launching; Uvicorn's automatic proxy parsing stays disabled. It also uses
+Render's assigned `RENDER_EXTERNAL_HOSTNAME` for exact host validation.
 
 ## Routing and HTTP controls
 
