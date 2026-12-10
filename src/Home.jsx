@@ -104,7 +104,7 @@ function Home() {
           <h2 id="safaris-title">Explore our experiences</h2>
 
           <p className="safari-development-note">
-            Development preview. Packages and prices are test data.
+            Send a booking request. Kim will confirm availability and pricing before booking.
           </p>
 
           {bookingSafari && <BookingRequest key={bookingSafari.id} safari={bookingSafari} onClose={() => {
