@@ -6,7 +6,7 @@ import PaymentCheckout from './PaymentCheckout.jsx'
 import BookingRequest from './BookingRequest.jsx'
 import './CustomerForms.css'
 
-const sandboxEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_PAYMENT_SANDBOX === 'true'
+import { paymentTestingEnabled as sandboxEnabled } from './lib/paymentMode.js'
 
 const categoryLabels = {
   wildlife_safari: 'Wildlife Safari',
@@ -189,7 +189,7 @@ function Home() {
                       bookingTrigger.current = event.currentTarget
                       setBookingSafari(safari)
                     }}>Request booking</button>
-                    {sandboxEnabled && <button type="button" onClick={() => setCheckoutSafari(safari)}>Book in sandbox</button>}
+                    {sandboxEnabled && <button type="button" onClick={() => setCheckoutSafari(safari)}>Book and pay (test)</button>}
                     </article>
                   ))}
                 </div>

@@ -16,7 +16,11 @@ export function checkRenderBuild(env) {
     try { role = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()).role } catch { /* Reject below. */ }
     if (role !== 'anon') throw new Error('Use a Supabase publishable key or legacy anon key for the browser.')
   }
-  if (env.VITE_ENABLE_PAYMENT_SANDBOX === 'true') throw new Error('This release keeps payment entry points disabled.')
+  if (env.VITE_ENABLE_PAYMENT_SANDBOX === 'true' && !(
+    env.VITE_PAYMENTS_ENVIRONMENT === 'staging' &&
+    env.PUBLIC_SITE_ORIGIN === 'https://kims-safaris-staging-website.onrender.com' &&
+    env.VITE_API_ORIGIN === 'https://kims-safaris-staging-api.onrender.com'
+  )) throw new Error('This release keeps payment entry points disabled.')
 }
 
 if (import.meta.url === new URL(process.argv[1], 'file:').href) {

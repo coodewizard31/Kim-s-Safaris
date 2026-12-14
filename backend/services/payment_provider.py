@@ -16,7 +16,7 @@ from fastapi import HTTPException
 BASE = 'https://sandbox.intasend.com'
 
 
-def configured():
+def legacy_configured():
     return (os.getenv('PAYMENTS_ENABLED') == 'true'
             and os.getenv('PAYMENTS_SANDBOX_AUTHORIZED') == 'true'
             and os.getenv('PAYMENTS_MODE') == 'sandbox'
@@ -78,3 +78,38 @@ def status(invoice_id):
     if not isinstance(result, dict) or not isinstance(result.get('invoice'), dict):
         raise HTTPException(502, 'Invalid provider status response')
     return result['invoice']
+
+
+# Explicit opt-in preserves existing sandbox tests and blocks live credentials.
+def is_paystack():
+    return os.getenv('PAYMENTS_PROVIDER') == 'paystack'
+
+
+def configured():
+    if os.getenv('PAYMENTS_PROVIDER', 'intasend') not in ('intasend', 'paystack'):
+        return False
+    if is_paystack():
+        from services import paystack_provider
+        return paystack_provider.configured()
+    return legacy_configured()
+
+
+def token_secret():
+    return os.environ['PAYSTACK_ACCESS_SECRET'] if is_paystack() else os.environ['INTASEND_SECRET_KEY']
+
+
+legacy_checkout, legacy_status = checkout, status
+
+
+def checkout(payment, booking, reference):
+    if is_paystack():
+        from services import paystack_provider
+        return paystack_provider.checkout(payment, booking, reference)
+    return legacy_checkout(payment, booking, reference)
+
+
+def status(reference):
+    if is_paystack():
+        from services import paystack_provider
+        return paystack_provider.status(reference)
+    return legacy_status(reference)

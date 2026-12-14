@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import adminRequest from './lib/adminRequest.js'
 import useAdminData from './lib/useAdminData.js'
 import { kenyaTime, label, travelDate } from './lib/adminFormat.js'
+import { paymentTestingEnabled } from './lib/paymentMode.js'
+import AdminPaymentQuote from './AdminPaymentQuote.jsx'
 import AdminAuditHistory from './AdminAuditHistory.jsx'
 import { matchesRecord } from './lib/adminRecords.js'
 
@@ -165,6 +167,7 @@ export default function AdminRecordManager({ kind, initialId = null }) {
                 <button type="button" disabled={saving} onClick={saveStatus}>{saving ? 'Saving…' : 'Confirm change'}</button>
                 <button type="button" disabled={saving} onClick={() => setConfirmation(null)}>Keep current status</button>
               </div>}
+              {booking && paymentTestingEnabled && <AdminPaymentQuote key={selected.id} bookingId={selected.id} />}
               <AdminAuditHistory path={`/api/admin/${config.path}/${selected.id}/history`} revision={revision} />
             </div>
           )}

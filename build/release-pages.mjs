@@ -16,9 +16,10 @@ const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
 
 export function pageHtml(html, path, origin, indexing) {
   const page = publicPages[path]
-  const title = page?.title ?? 'Administrator Sign-in | Kim’s Safaris'
+  const title = page?.title ?? (path === '/payment' ? 'Payment Request | Kim’s Safaris' : 'Administrator Sign-in | Kim’s Safaris')
   const base = html.replace(/<title>.*?<\/title>/s, '').replace(/<meta\s+name="description"[^>]*>/g, '')
   const tags = [`<title>${escape(title)}</title>`, `<meta name="robots" content="${page && indexing ? 'index,follow' : 'noindex,nofollow'}">`]
+  if (path === '/payment') tags.push('<meta name="referrer" content="no-referrer">')
   if (page) {
     const url = origin + (path === '/' ? '/' : path)
     tags.push(`<meta name="description" content="${escape(page.description)}">`, `<link rel="canonical" href="${url}">`,
@@ -40,14 +41,14 @@ export function releasePages({ origin = 'https://kimsafaris.com', indexing = fal
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const path = request.url?.split('?')[0].replace(/\/$/, '') || '/'
-        if (path !== '/' && (Object.hasOwn(publicPages, path) || path === '/admin')) request.url = '/index.html'
+        if (path !== '/' && (Object.hasOwn(publicPages, path) || ['/admin', '/payment'].includes(path))) request.url = '/index.html'
         next()
       })
     },
     configurePreviewServer(server) {
       server.middlewares.use((request, response, next) => {
         const path = request.url?.split('?')[0].replace(/\/$/, '') || '/'
-        if (path !== '/' && (Object.hasOwn(publicPages, path) || path === '/admin')) request.url = path + '/index.html'
+        if (path !== '/' && (Object.hasOwn(publicPages, path) || ['/admin', '/payment'].includes(path))) request.url = path + '/index.html'
         next()
       })
     },
@@ -56,14 +57,14 @@ export function releasePages({ origin = 'https://kimsafaris.com', indexing = fal
       handler(options, bundle) {
         const html = bundle['index.html']?.source
         if (typeof html !== 'string') throw new Error('Missing HTML build entry.')
-        for (const path of Object.keys(publicPages).concat('/admin')) {
+        for (const path of Object.keys(publicPages).concat('/admin', '/payment')) {
           const source = pageHtml(html, path, origin, indexing)
           if (path === '/') bundle['index.html'].source = source
           else this.emitFile({ type: 'asset', fileName: path.slice(1) + '/index.html', source })
         }
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(publicPages).map(path => `<url><loc>${origin}${path === '/' ? '/' : path}</loc></url>`).join('') + '</urlset>\n' })
         this.emitFile({ type: 'asset', fileName: 'robots.txt', source: indexing
-          ? `User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`
+          ? `User-agent: *\nDisallow: /admin\nDisallow: /payment\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`
           : 'User-agent: *\nDisallow: /\n' })
       },
     },

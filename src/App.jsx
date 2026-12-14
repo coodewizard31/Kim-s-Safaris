@@ -5,6 +5,8 @@ import Home from './Home.jsx'
 import SiteHeader from './SiteHeader.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import Transport from './Transport.jsx'
+import PaymentCheckout from './PaymentCheckout.jsx'
+import { paymentTestingEnabled } from './lib/paymentMode.js'
 
 const AdminLogin = lazy(() => import('./AdminLogin.jsx'))
 const pageTitles = {
@@ -16,7 +18,7 @@ const pageTitles = {
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
-  const title = pageTitles[path] ?? 'Page Unavailable | Kim’s Safaris'
+  const title = pageTitles[path] ?? (path === '/payment' ? 'Payment Request | Kim’s Safaris' : 'Page Unavailable | Kim’s Safaris')
 
   useEffect(() => {
     document.title = title
@@ -34,6 +36,13 @@ function App() {
     case '/': page = <Home />; break
     case '/transport': page = <Transport />; break
     case '/contact': page = <Contact />; break
+    case '/payment':
+      if (paymentTestingEnabled) {
+        page = <><SiteHeader /><main id="main-content"><PaymentCheckout /></main></>
+        break
+      }
+      page = <main><h1>Payments are unavailable</h1><a href="/">Return home</a></main>
+      break
     case '/admin':
       page = <Suspense fallback={<main><p role="status">Loading administrator sign-in…</p></main>}><AdminLogin /></Suspense>
       break

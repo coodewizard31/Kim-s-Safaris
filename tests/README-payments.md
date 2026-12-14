@@ -1,3 +1,5 @@
+> Historical IntaSend sandbox review. For the new Paystack staging flow, configuration and release gates, see [Paystack staging](../docs/paystack-staging.md). Production payments remain disabled.
+
 # Step 04 payment integration review
 
 ## What works

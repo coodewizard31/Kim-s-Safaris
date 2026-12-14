@@ -67,7 +67,7 @@ def summary(db, row):
             'amount': str(payment.amount), 'currency': payment.currency,
             'status': payment.status, 'booking_status': db.get(Booking, row.booking_id).status,
             'checkout_url': None if row.checkout_url == 'ATTEMPT_STARTED' else row.checkout_url,
-            'verified_at': row.verified_at, 'mode': 'sandbox',
+            'verified_at': row.verified_at, 'mode': 'sandbox', 'provider': payment.provider,
             'recovery_state': ('invoice_verified_no_url' if row.invoice_id else 'awaiting_invoice')
                 if row.checkout_url == 'ATTEMPT_STARTED' else ('checkout_saved' if row.checkout_url else 'not_started')}
 
@@ -81,7 +81,7 @@ def book(payload: CheckoutBooking, request: Request, idempotency_key: str = Head
     lock_timeout(db)
     if db.bind.dialect.name == 'postgresql':
         db.execute(text('SELECT pg_advisory_xact_lock(:key)'), {'key': int(reference[-15:], 16)})
-    token = hmac.new(os.environ['INTASEND_SECRET_KEY'].encode(), idempotency_key.encode(), hashlib.sha256).hexdigest()
+    token = hmac.new(provider.token_secret().encode(), idempotency_key.encode(), hashlib.sha256).hexdigest()
     existing = db.query(PaymentCheckout).filter_by(reference=reference).first()
     if existing:
         if not secure_equal(existing.token_hash, digest(token)):
@@ -95,6 +95,8 @@ def book(payload: CheckoutBooking, request: Request, idempotency_key: str = Head
         raise HTTPException(404, 'Experience unavailable')
     if payload.travel_date < datetime.now(ZoneInfo("Africa/Nairobi")).date():
         raise HTTPException(400, 'Travel date cannot be in the past')
+    if provider.is_paystack() and safari.currency != 'KES':
+        raise HTTPException(409, 'Only KES checkout is configured')
     if safari.price is None or safari.price <= 0 or safari.currency not in ('KES', 'USD', 'EUR', 'GBP'):
         raise HTTPException(409, 'Contact the team for a quotation')
     if safari.pricing_basis not in ('per_person', 'per_person_sharing', 'per_group'):
@@ -106,7 +108,7 @@ def book(payload: CheckoutBooking, request: Request, idempotency_key: str = Head
     try:
         db.add(booking)
         db.flush()
-        payment = Payment(booking_id=booking.id, provider='intasend_sandbox',
+        payment = Payment(booking_id=booking.id, provider='paystack_test' if provider.is_paystack() else 'intasend_sandbox',
                           payment_method='hosted_checkout', amount=amount,
                           currency=safari.currency, status='pending')
         db.add(payment)
@@ -127,10 +129,12 @@ def initiate(request: Request, authorization: str | None = Header(default=None),
     throttle(request, 'action', 30)
     row = access(db, bearer(authorization))
     payment = db.get(Payment, row.payment_id)
+    if provider.is_paystack() != (payment.provider == 'paystack_test'):
+        raise HTTPException(409, 'Provider mismatch')
     booking = db.query(Booking).filter_by(id=row.booking_id).with_for_update().one()
     if booking.travel_date < datetime.now(ZoneInfo("Africa/Nairobi")).date():
         raise HTTPException(409, 'Travel date has passed. Contact the team.')
-    if booking.status != 'confirmed':
+    if booking.status != 'confirmed' and not (provider.is_paystack() and booking.status == 'pending'):
         raise HTTPException(409, 'The team must confirm availability before checkout.')
     if payment.status == 'paid':
         return summary(db, row)
@@ -161,6 +165,9 @@ def read(request: Request, authorization: str | None = Header(default=None), db:
 
 
 def reconcile(db, row, invoice_id):
+    saved_payment = db.get(Payment, row.payment_id)
+    if provider.is_paystack() != (saved_payment.provider == 'paystack_test'):
+        raise HTTPException(409, 'Provider mismatch')
     invoice = provider.status(invoice_id)
     if not isinstance(invoice, dict):
         raise HTTPException(502, 'Invalid provider status response')
@@ -196,7 +203,7 @@ def refresh(request: Request, payload: RecoveryInvoice | None = None, authorizat
     provider.require_config()
     throttle(request, 'action', 30)
     row = access(db, bearer(authorization))
-    invoice_id = payload.invoice_id if payload else row.invoice_id
+    invoice_id = row.reference if provider.is_paystack() else (payload.invoice_id if payload else row.invoice_id)
     if not invoice_id:
         if row.checkout_url == 'ATTEMPT_STARTED':
             raise HTTPException(409, 'Checkout remains blocked. A provider invoice ID is required for reconciliation.')
@@ -207,6 +214,8 @@ def refresh(request: Request, payload: RecoveryInvoice | None = None, authorizat
 @router.post('/webhook/intasend')
 def webhook(event: Webhook, request: Request, db: Session = Depends(get_db)):
     provider.require_config()
+    if provider.is_paystack():
+        raise HTTPException(404, 'Provider endpoint unavailable')
     # IntaSend's documented shared challenge authenticates delivery. It is not
     # a signed body: ignore claimed payment state and re-fetch the invoice.
     # https://developers.intasend.com/guides/webhooks/
@@ -222,3 +231,108 @@ def webhook(event: Webhook, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(404, 'Unknown payment reference')
     reconcile(db, row, event.invoice_id)
     return {'received': True}
+
+
+@router.post('/webhook/paystack')
+async def paystack_webhook(request: Request, db: Session = Depends(get_db)):
+    import json
+    from services import paystack_provider
+    if not provider.is_paystack():
+        raise HTTPException(404, 'Provider endpoint unavailable')
+    body = await request.body()
+    if not paystack_provider.valid_signature(body, request.headers.get('Paystack-Signature', ''),
+                                            request.headers.get('X-Paystack-Signature', '')):
+        raise HTTPException(403, 'Invalid payment signature')
+    try:
+        event = json.loads(body)
+        if not isinstance(event, dict):
+            raise ValueError()
+        if event.get('event') != 'charge.success':
+            return {'received': True}
+        reference = event['data']['reference']
+        if not isinstance(reference, str) or len(reference) > 100:
+            raise ValueError()
+    except (ValueError, KeyError, TypeError):
+        raise HTTPException(400, 'Invalid payment notification') from None
+    lock_timeout(db)
+    row = db.query(PaymentCheckout).filter_by(reference=reference).with_for_update().first()
+    if row is None:
+        return {'received': True}
+    payment = db.get(Payment, row.payment_id)
+    if payment.provider != 'paystack_test':
+        raise HTTPException(409, 'Provider mismatch')
+    reconcile(db, row, reference)
+    return {'received': True}
+
+
+from auth import require_admin
+from models.payment_quote import PaymentQuote
+
+
+class QuoteApproval(BaseModel):
+    amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    description: str = Field(min_length=10, max_length=1000)
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+
+
+@router.post('/quotes/{booking_id}', status_code=201)
+def approve_quote(booking_id: int, payload: QuoteApproval, request: Request,
+                  user: dict = Depends(require_admin), db: Session = Depends(get_db)):
+    import secrets
+    if not provider.is_paystack():
+        raise HTTPException(409, 'Paystack test configuration required')
+    throttle(request, 'quote', 20)
+    lock_timeout(db)
+    booking = db.query(Booking).filter_by(id=booking_id).with_for_update().first()
+    if not booking:
+        raise HTTPException(404, 'Booking not found')
+    if booking.status == 'cancelled' or booking.travel_date < datetime.now(ZoneInfo('Africa/Nairobi')).date():
+        raise HTTPException(409, 'Booking unavailable for payment')
+    existing = db.query(PaymentCheckout).filter_by(booking_id=booking_id).first()
+    if existing:
+        prior_quote = db.query(PaymentQuote).filter_by(checkout_id=existing.id).first()
+        prior_payment = db.get(Payment, existing.payment_id)
+        if not prior_quote or prior_payment.provider != 'paystack_test' or prior_payment.amount != payload.amount or prior_quote.description != payload.description:
+            raise HTTPException(409, 'An immutable payment request already exists with different details.')
+        token = hmac.new(provider.token_secret().encode(), existing.reference.encode(), hashlib.sha256).hexdigest()
+        if digest(token) != existing.token_hash:
+            raise HTTPException(409, 'Quote access key has changed. Contact the team.')
+        return {**summary(db, existing), 'description': prior_quote.description,
+                'payment_link': os.environ['PAYMENT_RETURN_URL'] + '#access=' + token}
+    reference = 'kims-quote-' + secrets.token_hex(24)
+    token = hmac.new(provider.token_secret().encode(), reference.encode(), hashlib.sha256).hexdigest()
+    payment = Payment(booking_id=booking.id, provider='paystack_test', payment_method='hosted_checkout',
+                      amount=payload.amount, currency='KES', status='pending')
+    db.add(payment)
+    db.flush()
+    row = PaymentCheckout(booking_id=booking.id, payment_id=payment.id,
+                          token_hash=digest(token), reference=reference)
+    db.add(row)
+    db.flush()
+    db.add(PaymentQuote(checkout_id=row.id, admin_user_id=user['id'], description=payload.description))
+    db.commit()
+    # Fragment keeps the access token out of HTTP requests and access logs.
+    base = os.environ['PAYMENT_RETURN_URL'].split('#', 1)[0]
+    return {**summary(db, row), 'description': payload.description,
+            'payment_link': base + '#access=' + token}
+
+
+@router.get('/quote')
+def read_quote(request: Request, authorization: str | None = Header(default=None), db: Session = Depends(get_db)):
+    throttle(request, 'read', 60)
+    row = access(db, bearer(authorization))
+    quote = db.query(PaymentQuote).filter_by(checkout_id=row.id).first()
+    if quote is None:
+        raise HTTPException(404, 'Quote not found')
+    return {**summary(db, row), 'description': quote.description}
+
+
+@router.get('/quotes/{booking_id}')
+def quote_history(booking_id: int, user: dict = Depends(require_admin), db: Session = Depends(get_db)):
+    quote = (db.query(PaymentQuote).join(PaymentCheckout, PaymentQuote.checkout_id == PaymentCheckout.id)
+             .filter(PaymentCheckout.booking_id == booking_id).first())
+    if quote is None:
+        return {'quote': None}
+    row = db.get(PaymentCheckout, quote.checkout_id)
+    return {'quote': {**summary(db, row), 'description': quote.description,
+                      'admin_user_id': quote.admin_user_id, 'created_at': quote.created_at}}
