@@ -54,7 +54,21 @@ def readiness(db=Depends(get_db)):
         if os.getenv('RENDER_SERVICE_ID') == 'srv-dc6megu8bjmc738fnfh0':
             import logging
             state = getattr(getattr(error, 'orig', None), 'sqlstate', None)
-            logging.getLogger(__name__).error('Staging readiness failure: %s SQLSTATE=%s', type(error).__name__, state or 'not-provided')
+            message = str(getattr(error, 'orig', error)).lower()
+            category = 'unclassified-connection-failure'
+            for label, markers in (
+                ('authentication-rejected', ('password authentication failed', 'wrong password', 'sasl authentication failed', 'scram authentication failed')),
+                ('certificate-or-ca-file', ('root certificate file', 'certificate verify failed', 'certificate verification failed', 'does not match host name')),
+                ('dns-resolution', ('could not translate host name', 'name or service not known')),
+                ('connection-timeout', ('timeout expired', 'connection timeout', 'timed out')),
+                ('pooler-tenant-lookup', ('tenant or user not found',)),
+                ('pooler-authentication-blocked', ('circuit breaker', 'too many authentication')),
+                ('connection-refused', ('connection refused',)),
+            ):
+                if any(marker in message for marker in markers):
+                    category = label
+                    break
+            logging.getLogger(__name__).error('Staging readiness failure: %s category=%s SQLSTATE=%s', type(error).__name__, category, state or 'not-provided')
         db.rollback()
         raise HTTPException(503, 'Service is not ready.', headers={'Cache-Control': 'no-store'}) from None
     return {'status': 'ready'}
