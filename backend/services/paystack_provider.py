@@ -2,6 +2,8 @@
 import hashlib
 import hmac
 import json
+import logging
+from urllib.error import HTTPError, URLError
 import os
 import time
 from decimal import Decimal
@@ -46,7 +48,14 @@ def call(path, payload=None):
         if not isinstance(result, dict) or result.get('status') is not True or not isinstance(result.get('data'), dict):
             raise ValueError('Invalid response')
         return result['data']
-    except Exception:
+    except HTTPError as error:
+        logging.getLogger(__name__).warning('Paystack test request rejected: HTTP %s', error.code)
+        raise HTTPException(502, 'Payment provider unavailable. Check the same payment attempt later.') from None
+    except URLError:
+        logging.getLogger(__name__).warning('Paystack test request failed: transport-or-TLS')
+        raise HTTPException(502, 'Payment provider unavailable. Check the same payment attempt later.') from None
+    except Exception as error:
+        logging.getLogger(__name__).warning('Paystack test request failed: response-validation %s', type(error).__name__)
         raise HTTPException(502, 'Payment provider unavailable. Check the same payment attempt later.') from None
 
 
