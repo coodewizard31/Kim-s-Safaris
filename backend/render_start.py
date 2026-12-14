@@ -47,6 +47,17 @@ if __name__ == '__main__':
     import uvicorn
     from main import app
     from render_proxy import RenderProxyHeaders
-    uvicorn.run(RenderProxyHeaders(app), host='0.0.0.0', port=int(os.getenv('PORT', '10000')),
+    served = RenderProxyHeaders(app)
+    if os.getenv('RENDER_SERVICE_ID') == 'srv-dc6megu8bjmc738fnfh0':
+        underlying = served
+        async def observed(scope, receive, send):
+            async def tapped(message):
+                if scope.get('path') == '/ready' and message['type'] == 'http.response.start':
+                    import logging
+                    logging.getLogger(__name__).warning('Staging health response HTTP %s', message['status'])
+                await send(message)
+            await underlying(scope, receive, tapped)
+        served = observed
+    uvicorn.run(served, host='0.0.0.0', port=int(os.getenv('PORT', '10000')),
                 proxy_headers=False,
                 access_log=False, timeout_keep_alive=5, limit_concurrency=100)

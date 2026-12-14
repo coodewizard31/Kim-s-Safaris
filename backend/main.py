@@ -50,7 +50,11 @@ def readiness(db=Depends(get_db)):
         db.execute(text('SELECT id FROM admin_status_audit WHERE false'))
         if os.getenv('CUSTOMER_RATE_LIMITS_ENABLED') == 'true':
             db.execute(text('SELECT key, bucket, count FROM payment_rate_limits WHERE false'))
-    except Exception:
+    except Exception as error:
+        if os.getenv('RENDER_SERVICE_ID') == 'srv-dc6megu8bjmc738fnfh0':
+            import logging
+            state = getattr(getattr(error, 'orig', None), 'sqlstate', None)
+            logging.getLogger(__name__).error('Staging readiness failure: %s SQLSTATE=%s', type(error).__name__, state or 'not-provided')
         db.rollback()
         raise HTTPException(503, 'Service is not ready.', headers={'Cache-Control': 'no-store'}) from None
     return {'status': 'ready'}
