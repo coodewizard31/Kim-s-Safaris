@@ -166,3 +166,12 @@ class PaystackStartupTests(unittest.TestCase):
                        {'PAYMENTS_MODE':'live'}, {'PAYSTACK_ACCESS_SECRET':''}, {'SUPABASE_URL':'https://sqjipdmkkeqkglyfopdc.supabase.co'},
                        {'DATABASE_URL':settings['DATABASE_URL'].replace('kxfzxxqpqvcyhtoqfiur','sqjipdmkkeqkglyfopdc')}):
             with self.assertRaises(ValueError): validate_settings({**settings, **change})
+
+
+class StagingCertificateTests(unittest.TestCase):
+    def test_staging_uses_mounted_ca_without_changing_production_options(self):
+        from database import connection_options
+        self.assertEqual(connection_options({'RENDER_SERVICE_ID':'srv-dc6megu8bjmc738fnfh0'}),
+            {'connect_timeout':10,'sslmode':'verify-full','sslrootcert':'/etc/secrets/staging-db-ca.crt'})
+        self.assertEqual(connection_options({'RENDER_SERVICE_ID':'srv-dcdaj859el5s73e78rgg'}), {'connect_timeout':10})
+        self.assertEqual(connection_options({}), {'connect_timeout':10})

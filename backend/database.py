@@ -15,11 +15,19 @@ if not DATABASE_URL:
     raise ValueError("DATABASE_URL is missing from .env")
 
 
+def connection_options(env):
+    options = {"connect_timeout": 10}
+    if env.get("RENDER_SERVICE_ID") == "srv-dc6megu8bjmc738fnfh0":
+        # The staging CA is mounted as a Render secret file, not a laptop path.
+        options.update(sslmode="verify-full", sslrootcert="/etc/secrets/staging-db-ca.crt")
+    return options
+
+
 # Create database connection
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-    connect_args={"connect_timeout": 10}
+    connect_args=connection_options(os.environ)
 )
 
 
