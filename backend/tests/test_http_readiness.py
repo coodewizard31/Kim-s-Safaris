@@ -150,3 +150,19 @@ class CustomerDurableLimitTests(unittest.TestCase):
             AdminStatusAudit.__table__.create(self.fixture.engine)
             code, _, _ = asyncio.run(raw_request(main.app, method='GET', path='/ready'))
             self.assertEqual(code, 200)
+
+
+class PaystackStartupTests(unittest.TestCase):
+    def test_only_designated_staging_can_start_test_checkout(self):
+        settings = dict(DATABASE_URL='postgresql+psycopg://kims_runtime.kxfzxxqpqvcyhtoqfiur:synthetic@aws-0-eu-west-2.pooler.supabase.com/postgres?sslmode=verify-full',
+            SUPABASE_URL='https://kxfzxxqpqvcyhtoqfiur.supabase.co', SUPABASE_PUBLISHABLE_KEY='public', ADMIN_USER_IDS='synthetic',
+            CORS_ALLOWED_ORIGINS='https://kims-safaris-staging-website.onrender.com', ALLOWED_HOSTS='kims-safaris-staging-api.onrender.com',
+            RENDER='true', RENDER_PROXY_MODE='local-edge-headers', CUSTOMER_RATE_LIMITS_ENABLED='true',
+            PAYMENTS_ENABLED='true', PAYMENTS_SANDBOX_AUTHORIZED='true', PAYMENTS_PROVIDER='paystack', PAYMENTS_MODE='sandbox',
+            PAYMENTS_ENVIRONMENT='staging', RENDER_SERVICE_ID='srv-dc6megu8bjmc738fnfh0', PAYSTACK_SECRET_KEY='sk_test_synthetic',
+            PAYSTACK_ACCESS_SECRET='synthetic-access-secret-'*3, PAYMENT_RETURN_URL='https://kims-safaris-staging-website.onrender.com/payment')
+        validate_settings(settings)
+        for change in ({'RENDER_SERVICE_ID':'srv-dcdaj859el5s73e78rgg'}, {'PAYSTACK_SECRET_KEY':'sk_live_synthetic'},
+                       {'PAYMENTS_MODE':'live'}, {'PAYSTACK_ACCESS_SECRET':''}, {'SUPABASE_URL':'https://sqjipdmkkeqkglyfopdc.supabase.co'},
+                       {'DATABASE_URL':settings['DATABASE_URL'].replace('kxfzxxqpqvcyhtoqfiur','sqjipdmkkeqkglyfopdc')}):
+            with self.assertRaises(ValueError): validate_settings({**settings, **change})

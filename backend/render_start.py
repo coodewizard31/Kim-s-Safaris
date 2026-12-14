@@ -8,7 +8,23 @@ def validate_settings(env):
     if any(not env.get(key, '').strip() for key in required):
         raise ValueError('Complete the required Render API settings before starting.')
     if env.get('PAYMENTS_ENABLED') != 'false' or env.get('PAYMENTS_SANDBOX_AUTHORIZED') != 'false':
-        raise ValueError('Both payment flags must stay false for this release.')
+        staging = (env.get('PAYMENTS_ENABLED') == 'true'
+                   and env.get('PAYMENTS_SANDBOX_AUTHORIZED') == 'true'
+                   and env.get('PAYMENTS_MODE') == 'sandbox'
+                   and env.get('PAYMENTS_PROVIDER') == 'paystack'
+                   and env.get('PAYMENTS_ENVIRONMENT') == 'staging'
+                   and env.get('RENDER_SERVICE_ID') == 'srv-dc6megu8bjmc738fnfh0'
+                   and env.get('SUPABASE_URL') == 'https://kxfzxxqpqvcyhtoqfiur.supabase.co'
+                   and env.get('PAYSTACK_SECRET_KEY', '').startswith('sk_test_')
+                   and len(env.get('PAYSTACK_ACCESS_SECRET', '')) >= 32
+                   and env.get('PAYMENT_RETURN_URL') == 'https://kims-safaris-staging-website.onrender.com/payment')
+        try:
+            parsed = make_url(env['DATABASE_URL'])
+            staging = staging and parsed.username == 'kims_runtime.kxfzxxqpqvcyhtoqfiur' and parsed.host == 'aws-0-eu-west-2.pooler.supabase.com'
+        except Exception:
+            staging = False
+        if not staging:
+            raise ValueError('Payments must stay disabled outside the designated Paystack test staging service.')
     if env.get('CUSTOMER_RATE_LIMITS_ENABLED') != 'true':
         raise ValueError('Enable durable customer limits after applying migration 005.')
     from http_config import browser_origins
