@@ -144,3 +144,16 @@ class PaystackTests(unittest.TestCase):
             self.assertEqual(db.query(PaymentQuote).one().admin_user_id, 'synthetic-kim')
             self.assertIsNotNone(db.query(PaymentQuote).one().created_at)
             self.assertEqual(db.query(Payment).count(), 1)
+
+
+class PaystackApplicationIdentityTests(unittest.TestCase):
+    def test_provider_request_identifies_application_without_browser_impersonation(self):
+        import io
+        captured = []
+        def response(req, timeout):
+            captured.append(req)
+            return io.BytesIO(b'{"status":true,"data":{"reference":"synthetic"}}')
+        with patch.object(paystack, 'configured', return_value=True), patch.dict(os.environ, {'PAYSTACK_SECRET_KEY':'sk_test_synthetic'}), patch.object(paystack, 'urlopen', side_effect=response):
+            self.assertEqual(paystack.call('/transaction/verify/synthetic'), {'reference':'synthetic'})
+        self.assertEqual(captured[0].get_header('User-agent'), 'KimsSafaris-Staging/1.0')
+        self.assertEqual(captured[0].get_header('Accept'), 'application/json')

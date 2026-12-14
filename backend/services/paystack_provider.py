@@ -40,7 +40,9 @@ def call(path, payload=None):
     req = Request('https://api.paystack.co' + path,
                   data=json.dumps(payload).encode() if payload is not None else None,
                   headers={'Authorization': 'Bearer ' + os.environ['PAYSTACK_SECRET_KEY'],
-                           'Content-Type': 'application/json'},
+                           'Content-Type': 'application/json',
+                           'Accept': 'application/json',
+                           'User-Agent': 'KimsSafaris-Staging/1.0'},
                   method='POST' if payload is not None else 'GET')
     try:
         with urlopen(req, timeout=15) as response:
@@ -54,7 +56,7 @@ def call(path, payload=None):
             'ip-restriction': (b'whitelist', b'ip address'),
             'invalid-key': (b'invalid key', b'invalid api key', b'authorization key'),
             'account-restriction': (b'disabled', b'compliance', b'activate your', b'blocked account'),
-            'edge-rejection': (b'cloudflare', b'access denied', b'request blocked', b'forbidden'),
+            'edge-rejection': (b'cloudflare', b'error code: 1010', b'access denied', b'request blocked', b'forbidden'),
             'missing-reference': (b'transaction reference not found', b'transaction not found'),
         }
         category = next((name for name, terms in markers.items() if any(term in raw for term in terms)), 'unclassified')
