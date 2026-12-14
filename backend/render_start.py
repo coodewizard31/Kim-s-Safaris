@@ -41,6 +41,22 @@ def validate_settings(env):
                 logging.getLogger(__name__).error('Staging payment settings failed checks: %s',
                     ','.join(key for key, passed in checks.items() if not passed) or 'payment_flags_or_return_url')
             raise ValueError('Payments must stay disabled outside the designated Paystack test staging service.')
+    if env.get('RENDER_SERVICE_ID') == 'srv-dc6megu8bjmc738fnfh0' and env.get('PAYMENTS_ENABLED') == 'false':
+        # Read-only diagnostics while payment activation is disabled.
+        checks = {
+            'staging_project': env.get('SUPABASE_URL') == 'https://kxfzxxqpqvcyhtoqfiur.supabase.co',
+            'test_key_format': env.get('PAYSTACK_SECRET_KEY', '').startswith('sk_test_'),
+            'access_secret_length': len(env.get('PAYSTACK_ACCESS_SECRET', '')) >= 32,
+        }
+        try:
+            db_url = make_url(env['DATABASE_URL'])
+            checks['runtime_identity'] = db_url.username == 'kims_runtime.kxfzxxqpqvcyhtoqfiur'
+            checks['pooler_host'] = db_url.host == 'aws-0-eu-west-2.pooler.supabase.com'
+        except Exception:
+            checks['database_url_format'] = False
+        import logging
+        logging.getLogger(__name__).warning('Disabled staging payment prerequisite failures: %s',
+            ','.join(key for key, passed in checks.items() if not passed) or 'none')
     if env.get('CUSTOMER_RATE_LIMITS_ENABLED') != 'true':
         raise ValueError('Enable durable customer limits after applying migration 005.')
     from http_config import browser_origins
