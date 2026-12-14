@@ -70,7 +70,7 @@ export default function PaymentCheckout({ safari, onClose }) {
       {saved.status === 'paid' && <p>Test payment received. Kim’s Safaris will confirm pickup details and final arrangements.</p>}
       <p>Payment confirmation comes from the provider. Returning here does not confirm payment.</p>
       <button disabled={busy || saved.status === 'paid'} onClick={() => update('checkout')}>Accept total and prepare test checkout</button>
-      {saved.checkout_url && saved.status !== 'paid' && <a href={saved.checkout_url} target="_blank" rel="noreferrer">Open M-Pesa or card checkout</a>}
+      {saved.checkout_url && saved.status !== 'paid' && <a href={saved.checkout_url} rel="noreferrer">Open M-Pesa or card checkout</a>}
       <button disabled={busy} onClick={() => update('checkout/refresh')}>Check payment status</button>
       <button disabled={busy} onClick={() => { try { sessionStorage.removeItem(storageKey); sessionStorage.removeItem(`${storageKey}-attempt`) } catch { /* Storage is optional. */ } setSaved(null); setIdempotencyKey(crypto.randomUUID()) }}>Close saved booking</button>
       <p>Keep this tab open to retain access. Closing the saved booking removes access from this browser.</p>

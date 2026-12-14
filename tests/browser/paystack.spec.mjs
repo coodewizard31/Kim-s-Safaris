@@ -27,6 +27,7 @@ test('customer reviews calculated amount before opening test checkout', async ({
   expect(payload).not.toHaveProperty('amount')
   await form.getByRole('button', { name: 'Accept total and prepare test checkout' }).click()
   await expect(form.getByRole('link', { name: 'Open M-Pesa or card checkout' })).toHaveAttribute('href', 'https://checkout.paystack.com/synthetic')
+  await expect(form.getByRole('link', { name: 'Open M-Pesa or card checkout' })).not.toHaveAttribute('target', '_blank')
 })
 
 test('private quote strips URL token and shows agreed scope before payment', async ({ page }) => {
