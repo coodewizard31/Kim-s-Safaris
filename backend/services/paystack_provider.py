@@ -49,7 +49,16 @@ def call(path, payload=None):
             raise ValueError('Invalid response')
         return result['data']
     except HTTPError as error:
-        logging.getLogger(__name__).warning('Paystack test request rejected: HTTP %s', error.code)
+        raw = error.read(8192).lower()
+        markers = {
+            'ip-restriction': (b'whitelist', b'ip address'),
+            'invalid-key': (b'invalid key', b'invalid api key', b'authorization key'),
+            'account-restriction': (b'disabled', b'compliance', b'activate your', b'blocked account'),
+            'edge-rejection': (b'cloudflare', b'access denied', b'request blocked', b'forbidden'),
+            'missing-reference': (b'transaction reference not found', b'transaction not found'),
+        }
+        category = next((name for name, terms in markers.items() if any(term in raw for term in terms)), 'unclassified')
+        logging.getLogger(__name__).warning('Paystack test request rejected: HTTP %s category=%s', error.code, category)
         raise HTTPException(502, 'Payment provider unavailable. Check the same payment attempt later.') from None
     except URLError:
         logging.getLogger(__name__).warning('Paystack test request failed: transport-or-TLS')
