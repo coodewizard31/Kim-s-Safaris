@@ -7,7 +7,7 @@ import AdminPrices from './AdminPrices.jsx'
 
 const pages = [
   ['overview', 'Overview'], ['bookings', 'Bookings & enquiries'],
-  ['enquiries', 'Fleet & Transfers'], ['experiences', 'Experiences & Pricing'],
+  ['experiences', 'Experiences & Pricing'], ['enquiries', 'Fleet & Transfers'],
   ['customers', 'Customers'], ['payments', 'Payments'], ['analytics', 'Analytics'], ['partners', 'Partner Assignments'], ['settings', 'Settings & Activity'],
 ]
 

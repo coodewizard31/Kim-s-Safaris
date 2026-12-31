@@ -603,7 +603,7 @@ background-repeat: no-repeat;
   background: var(--page-bg);
 }
 
-.admin-login section {
+.admin-login > section {
   width: 100%;
   max-width: 480px;
   padding: 32px;
