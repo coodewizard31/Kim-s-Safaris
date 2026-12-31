@@ -1,4 +1,6 @@
 const images = [
+  [/malindi.*heritage|heritage.*malindi/i, 'vasco-da-gama', 'Vasco da Gama Pillar, a stop on the heritage route'],
+  [/arabuko[ -]?sokoke/i, 'gedi-ruins', 'Forest scene reused from the approved Stitch set, not verified Arabuko-Sokoke photography'],
   [/gedi|gede/i, 'gedi-ruins', 'Forest and coral-stone ruins'],
   [/mida/i, 'mida-creek', 'Mangrove boardwalk beside a tidal creek'],
   [/safari\s*blue|blue\s*safari/i, 'safari-blue', 'Turquoise coastal water and a boat'],

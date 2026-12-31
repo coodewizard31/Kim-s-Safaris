@@ -18,3 +18,7 @@ No photographer attribution or individual image licence was included. Availabili
 | image_8.png | public/images/coastal/marafa.jpg | Matching experience cards/detail |
 
 | image_9.png | public/images/coastal/coastal-transfer.jpg | Story and transfer sidebar, illustrative |
+
+## Approved expansion imagery for staging
+
+Marafa uses the original canyon image. Gedi Ruins & Mida Creek uses the Gedi image, Mambrui Dunes & Marafa uses the Marafa image, and Malindi Heritage uses the Vasco da Gama image. Each is an included stop rather than an invented photograph. No separate Mambrui or Arabuko-Sokoke image exists in the exported set. Arabuko-Sokoke uses the approved forest/ruins illustration with alternative text explicitly identifying the reuse and unverified location. Replace with verified forest photography before production if a destination-specific image is required.
