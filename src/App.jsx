@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import './App.css'
+import './Coastal.css'
 import Contact from './Contact.jsx'
 import Home from './Home.jsx'
 import SiteHeader from './SiteHeader.jsx'
@@ -11,6 +12,8 @@ import { paymentTestingEnabled } from './lib/paymentMode.js'
 const AdminLogin = lazy(() => import('./AdminLogin.jsx'))
 const pageTitles = {
   '/': 'Kim’s Safaris | Safari Experiences & Transport Enquiries',
+  '/experiences': 'Coastal Experiences | Kim’s Safaris',
+  '/experience': 'Experience | Kim’s Safaris',
   '/transport': 'Transport & Car Hire | Kim’s Safaris',
   '/contact': 'Contact Us | Kim’s Safaris',
   '/admin': 'Administrator Sign-in | Kim’s Safaris',
@@ -34,6 +37,8 @@ function App() {
   let page
   switch (path) {
     case '/': page = <Home />; break
+    case '/experiences': page = <Home catalogue />; break
+    case '/experience': page = <Home detail />; break
     case '/transport': page = <Transport />; break
     case '/contact': page = <Contact />; break
     case '/payment':

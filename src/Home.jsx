@@ -1,209 +1,62 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiUrl } from './lib/apiUrl.js'
+import { safariPrice } from './lib/safariPrice.js'
 import SiteHeader from './SiteHeader.jsx'
-import './Transport.css'
-import PaymentCheckout from './PaymentCheckout.jsx'
+import SiteFooter from './SiteFooter.jsx'
 import BookingRequest from './BookingRequest.jsx'
+import PaymentCheckout from './PaymentCheckout.jsx'
+import { paymentTestingEnabled as sandboxEnabled } from './lib/paymentMode.js'
 import './CustomerForms.css'
 
-import { paymentTestingEnabled as sandboxEnabled } from './lib/paymentMode.js'
-
-const categoryLabels = {
-  wildlife_safari: 'Wildlife Safari',
-  coastal_experience: 'Coastal Experience',
-}
-
-const pricingLabels = {
-  per_person: 'per person',
-  per_group: 'per group',
-  per_person_sharing: 'per person sharing a room',
-}
-
-function Home() {
+export default function Home({ catalogue = false, detail = false }) {
   const [safaris, setSafaris] = useState([])
-  const [checkoutSafari, setCheckoutSafari] = useState(null)
-  const [bookingSafari, setBookingSafari] = useState(null)
-  const bookingTrigger = useRef(null)
-  const [reload, setReload] = useState(0)
-  const [category, setCategory] = useState('all')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
+  const [reload, setReload] = useState(0)
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
+  const [departure, setDeparture] = useState('all')
+  const [sort, setSort] = useState('featured')
+  const [bookingSafari, setBookingSafari] = useState(null)
+  const [checkoutSafari, setCheckoutSafari] = useState(null)
+  const trigger = useRef(null)
   useEffect(() => {
     const controller = new AbortController()
-
-    async function loadSafaris() {
+    async function load() {
       try {
-        const response = await fetch(apiUrl('/api/safaris/'), {
-          signal: controller.signal,
-        })
-
-        if (!response.ok) {
-          throw new Error('Unable to load experiences. Please try again later.')
-        }
-
+        const response = await fetch(apiUrl('/api/safaris/'), { signal: controller.signal })
+        if (!response.ok) throw new Error('Unable to load experiences. Please try again.')
         const data = await response.json()
-
-        if (!Array.isArray(data.safaris)) {
-          throw new Error('The experience response has an unexpected format.')
-        }
-
+        if (!Array.isArray(data.safaris)) throw new Error('The experience response has an unexpected format.')
         setSafaris(data.safaris)
-      } catch (err) {
-        if (!controller.signal.aborted) {
-          setError(err.message)
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-      }
+      } catch (err) { if (!controller.signal.aborted) setError(err.message) }
+      finally { if (!controller.signal.aborted) setLoading(false) }
     }
-
-    loadSafaris()
-
+    load()
     return () => controller.abort()
   }, [reload])
-
-  const visibleSafaris = safaris.filter(
-    (safari) => category === 'all' || safari.category === category,
-  )
-
-  return (
-    <>
-      <SiteHeader />
-
-      <main id="main-content" tabIndex={-1}>
-        <section
-          className="safari-hero"
-          id="home"
-          aria-labelledby="hero-title"
-        >
-          <div className="safari-hero__content">
-            <p className="safari-hero__eyebrow">Kim’s Safaris</p>
-
-            <h1 id="hero-title">Your next adventure starts here.</h1>
-
-            <p className="safari-hero__description">
-              From wildlife safaris to coastal experiences, find a trip
-              to suit you.
-            </p>
-
-            <a className="safari-button" href="#safaris">
-              Browse Experiences
-            </a>
-          </div>
-        </section>
-
-        <section
-          className="safari-packages"
-          id="safaris"
-          aria-labelledby="safaris-title"
-        >
-          <p className="safari-packages__eyebrow">Find your adventure</p>
-          <h2 id="safaris-title">Explore our experiences</h2>
-
-          <p className="safari-development-note">
-            Send a booking request. Kim will confirm availability and pricing before booking.
-          </p>
-
-          {bookingSafari && <BookingRequest key={bookingSafari.id} safari={bookingSafari} onClose={() => {
-            setBookingSafari(null)
-            bookingTrigger.current?.focus()
-          }} />}
-          {sandboxEnabled && <PaymentCheckout key={checkoutSafari?.id || "resume"} safari={checkoutSafari} onClose={() => setCheckoutSafari(null)} />}
-
-          <div
-            className="safari-filters"
-            role="group"
-            aria-label="Filter experiences"
-          >
-            {[
-              ['all', 'All experiences'],
-              ['wildlife_safari', 'Wildlife Safaris'],
-              ['coastal_experience', 'Coastal Experiences'],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={category === value}
-                onClick={() => setCategory(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {loading && <p role="status">Loading experiences…</p>}
-
-          {error && <div><p role="alert">{error}</p><button type="button" onClick={() => { setLoading(true); setError(''); setReload((value) => value + 1) }}>Retry experiences</button></div>}
-
-          {!loading && !error && (
-            <>
-              <p className="safari-results" role="status">
-                {visibleSafaris.length}{' '}
-                {visibleSafaris.length === 1 ? 'experience' : 'experiences'}
-              </p>
-
-              {visibleSafaris.length === 0 ? (
-                <p>No experiences are available in this category yet.</p>
-              ) : (
-                <div className="safari-grid">
-                  {visibleSafaris.map((safari) => (
-                    <article className="safari-card" key={safari.id}>
-                      <p className="safari-card__category">
-                        {categoryLabels[safari.category] || 'Uncategorised'}
-                      </p>
-
-                      <h3>{safari.name}</h3>
-
-                      <dl className="safari-card__details">
-                        <div>
-                          <dt>Departure</dt>
-                          <dd>
-                            {safari.departure_location || 'To be confirmed'}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Duration</dt>
-                          <dd>{safari.duration || 'To be confirmed'}</dd>
-                        </div>
-                      </dl>
-
-                      <p className="safari-card__description">
-                        {safari.description}
-                      </p>
-
-                      <p className="safari-card__price">
-                        {new Intl.NumberFormat('en-KE', {
-                          style: 'currency',
-                          currency: safari.currency,
-                        }).format(Number(safari.price))}
-                      </p>
-
-                      <p className="safari-card__pricing-basis">
-                        {pricingLabels[safari.pricing_basis] ||
-                          'Pricing basis to be confirmed'}
-                      </p>
-                    <button type="button" onClick={(event) => {
-                      bookingTrigger.current = event.currentTarget
-                      setBookingSafari(safari)
-                    }}>Request booking</button>
-                    {sandboxEnabled && <button type="button" onClick={() => setCheckoutSafari(safari)}>Book and pay (test)</button>}
-                    </article>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </section>
-        <section className="transport-teaser" id="car-hire" aria-labelledby="transport-teaser-title">
-          <div className="transport-teaser__art" aria-hidden="true"><span>Malindi · Watamu</span><p>The journey<br />starts here.</p><svg viewBox="0 0 400 90" focusable="false"><path d="M0 70C90 70 60 10 160 20S230 85 400 25" /></svg></div>
-          <div><p className="car-hire__eyebrow">Beyond the safari</p><h2 id="transport-teaser-title">Your route. Your next stop.</h2><p>Planning a transfer or a coastal journey? Browse vehicle options and send your trip details for a quote.</p><a className="transport-action" href="/transport">Explore transport & car hire</a><p className="transport-small">Availability and pricing confirmed before booking.</p></div>
-        </section>
-      </main>
-    </>
-  )
+  const selected = detail ? safaris.find(s => String(s.id) === new URLSearchParams(window.location.search).get('id')) : null
+  const filtered = safaris.filter(s => (!search || `${s.name} ${s.description || ''}`.toLowerCase().includes(search.toLowerCase())) && (category === 'all' || category === s.category) && (departure === 'all' || departure === s.departure_location))
+  const amount = s => s.price == null || Number(s.price) <= 0 ? Infinity : Number(s.price)
+  if (sort !== 'featured') filtered.sort((a,b) => sort === 'low' ? amount(a)-amount(b) : (Number.isFinite(amount(a)) ? Number.isFinite(amount(b)) ? amount(b)-amount(a) : -1 : 1))
+  function request(safari, event) { trigger.current = event.currentTarget; setBookingSafari(safari) }
+  const Heading = catalogue || detail ? 'h1' : 'h2'
+  const reset = () => { setSearch(''); setCategory('all'); setDeparture('all'); setSort('featured') }
+  return <><SiteHeader /><main id="main-content" tabIndex={-1} className="coast-main">
+    {!catalogue && !detail && <section className="coast-hero"><div><p className="coast-eyebrow">Watamu · Malindi · Kilifi</p><h1>The coast,<br /><em>your way.</em></h1><p>Mangrove creeks, Swahili history and days on the ocean. Explore Kenya’s coast with transport arranged by Kim.</p><div className="coast-actions"><a className="coast-button" href="/experiences">Explore experiences</a><a className="coast-link" href="/contact">Plan my trip ↗</a></div><p className="coast-caption">Local journeys. A personal connection.</p></div><div className="coast-art" role="img" aria-label="Illustrated ocean, sail and coastal sunset"><span className="coast-sun"/><span className="coast-sail"/><span className="coast-water"/><p>Along the Indian Ocean</p></div></section>}
+    <section className="coast-section" id="safaris">
+      <p className="coast-eyebrow">{detail ? 'Your coastal day' : 'Choose your next day out'}</p>
+      <Heading className={catalogue || detail ? '' : 'coast-section-title'}>{detail ? selected?.name || 'Experience' : catalogue ? 'Coastal experiences' : 'Days out along the coast'}</Heading>
+      <p className="coast-intro">Send a booking request. Kim will confirm availability, pickup arrangements and the final quote before booking.</p>
+      {loading && <p role="status">Loading experiences…</p>}
+      {error && <div role="alert"><p>{error}</p><button onClick={() => { setError(''); setLoading(true); setReload(n => n+1) }}>Retry experiences</button></div>}
+      {detail && !loading && !error && (selected ? <div className="coast-detail"><div><a href="/experiences">← All experiences</a><p className="coast-description">{selected.description}</p><dl><dt>Departure</dt><dd>{selected.departure_location || 'To be confirmed'}</dd><dt>Duration</dt><dd>{selected.duration || 'To be confirmed'}</dd></dl><h2>Pickup arrangements</h2><p>Share your coastal pickup town when you contact Kim. Final arrangements and any distance-related adjustment require confirmation before booking.</p></div><aside><p className="coast-eyebrow">Your experience</p><h2>{safariPrice(selected)}</h2><p>Transport and entry arrangements are confirmed with your quote.</p><button className="coast-button" onClick={e => request(selected,e)}>Request booking</button><a href="/contact">Ask Kim a question</a></aside></div> : <div role="status"><p>This experience is unavailable.</p><a href="/experiences">Browse published experiences</a></div>)}
+      {!detail && <><div className="coast-filters"><label>Search experiences<input value={search} onChange={e => setSearch(e.target.value)} placeholder="A place or experience" type="search" /></label><label>Departure<select value={departure} onChange={e => setDeparture(e.target.value)}><option value="all">All departures</option>{[...new Set(safaris.map(s=>s.departure_location).filter(Boolean))].map(v=><option key={v}>{v}</option>)}</select></label><label>Experience type<select value={category} onChange={e => setCategory(e.target.value)}><option value="all">All experiences</option><option value="coastal_experience">Coastal Experiences</option><option value="wildlife_safari">Wildlife Safaris</option></select></label><label>Sort<select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label><button onClick={reset}>Reset filters</button></div>
+      {!loading && !error && <><p role="status" className="coast-count">{filtered.length} {filtered.length === 1 ? 'experience' : 'experiences'}</p>{filtered.length ? <div className="safari-grid">{filtered.map(safari => <article className="safari-card" key={safari.id}><div className="coast-card-art" aria-hidden="true"><span>{safari.category === 'wildlife_safari' ? 'Nature & wildlife' : 'Along the coast'}</span></div><div className="coast-card-body"><p className="coast-eyebrow">{safari.departure_location || 'Arranged with Kim'}</p><h2><a href={`/experience?id=${encodeURIComponent(safari.id)}`}>{safari.name}</a></h2><p className="coast-card-description">{safari.description}</p><p className="coast-price">{safariPrice(safari)}</p><div className="coast-actions"><button onClick={e=>request(safari,e)}>Request booking</button><a href={`/experience?id=${encodeURIComponent(safari.id)}`}>View experience ↗</a></div>{sandboxEnabled && <button onClick={()=>setCheckoutSafari(safari)}>Book and pay (test)</button>}</div></article>)}</div> : <div className="coast-empty"><h2>No matching experiences</h2><p>Try another search or reset your filters.</p><button onClick={reset}>Show all experiences</button></div>}</>}
+      </>}
+      {bookingSafari && <BookingRequest key={bookingSafari.id} safari={bookingSafari} onClose={()=>{setBookingSafari(null); trigger.current?.focus()}} />}
+      {sandboxEnabled && <PaymentCheckout key={checkoutSafari?.id || 'resume'} safari={checkoutSafari} onClose={()=>setCheckoutSafari(null)} />}
+    </section>
+    {!detail && <><section className="coast-route"><p className="coast-eyebrow">Your coastal route</p><h2>Three towns.<br />A coast worth exploring.</h2><div><p><strong>Kilifi</strong><span>Creek views and coastal stops.</span></p><p><strong>Watamu</strong><span>Mangroves, heritage and ocean outings.</span></p><p><strong>Malindi</strong><span>Coastal landmarks and inland journeys.</span></p></div></section><section className="coast-section coast-story"><div><p className="coast-eyebrow">Your coast, with Kim</p><h2>A local connection,<br />from arrival onwards.</h2></div><div><p>Kim arranges coastal experiences with his own transport. Share your dates, group size and pickup town, and plan your journey together.</p><a className="coast-button" href="/transport">Request a transfer</a><a className="coast-link" href="/contact">Talk to Kim ↗</a></div></section></>}
+  </main><SiteFooter /></>
 }
-
-export default Home

@@ -1,5 +1,7 @@
 export const publicPages = {
   '/': { title: 'Kim’s Safaris | Safari Experiences & Transport Enquiries', description: 'Explore wildlife safaris and coastal experiences. Send a booking request to Kim’s Safaris or ask for a transport quote.' },
+  '/experiences': { title: 'Coastal Experiences | Kim’s Safaris', description: 'Browse coastal experiences, compare published prices and request a trip with Kim.' },
+  '/experience': { title: 'Experience | Kim’s Safaris', description: 'Explore an experience and request availability and pickup arrangements from Kim.' },
   '/transport': { title: 'Transport & Car Hire | Kim’s Safaris', description: 'Request a quote for transfers and car hire around Watamu and Malindi. Share your route, dates and passenger details with Kim’s Safaris.' },
   '/contact': { title: 'Contact Us | Kim’s Safaris', description: 'Contact Kim’s Safaris in Watamu about safari booking requests, transport enquiries and your existing request reference.' },
 }
@@ -18,9 +20,9 @@ export function pageHtml(html, path, origin, indexing) {
   const page = publicPages[path]
   const title = page?.title ?? (path === '/payment' ? 'Payment Request | Kim’s Safaris' : 'Administrator Sign-in | Kim’s Safaris')
   const base = html.replace(/<title>.*?<\/title>/s, '').replace(/<meta\s+name="description"[^>]*>/g, '')
-  const tags = [`<title>${escape(title)}</title>`, `<meta name="robots" content="${page && indexing ? 'index,follow' : 'noindex,nofollow'}">`]
+  const tags = [`<title>${escape(title)}</title>`, `<meta name="robots" content="${page && path !== '/experience' && indexing ? 'index,follow' : 'noindex,nofollow'}">`]
   if (path === '/payment') tags.push('<meta name="referrer" content="no-referrer">')
-  if (page) {
+  if (page && path !== '/experience') {
     const url = origin + (path === '/' ? '/' : path)
     tags.push(`<meta name="description" content="${escape(page.description)}">`, `<link rel="canonical" href="${url}">`,
       '<meta property="og:type" content="website">', '<meta property="og:site_name" content="Kim’s Safaris">',
@@ -62,7 +64,7 @@ export function releasePages({ origin = 'https://kimsafaris.com', indexing = fal
           if (path === '/') bundle['index.html'].source = source
           else this.emitFile({ type: 'asset', fileName: path.slice(1) + '/index.html', source })
         }
-        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(publicPages).map(path => `<url><loc>${origin}${path === '/' ? '/' : path}</loc></url>`).join('') + '</urlset>\n' })
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(publicPages).filter(path => path !== '/experience').map(path => `<url><loc>${origin}${path === '/' ? '/' : path}</loc></url>`).join('') + '</urlset>\n' })
         this.emitFile({ type: 'asset', fileName: 'robots.txt', source: indexing
           ? `User-agent: *\nDisallow: /admin\nDisallow: /payment\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`
           : 'User-agent: *\nDisallow: /\n' })

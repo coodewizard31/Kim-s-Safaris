@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test'
+const published = [
+  { id: 101, name: 'Gedi Ruins', description: 'Coastal heritage under the forest canopy.', departure_location: 'Watamu', category: 'coastal_experience', price: '5500', currency: 'KES', pricing_basis: 'per_person' },
+  { id: 102, name: 'Mida Creek', description: 'Mangrove channels.', departure_location: 'Watamu', category: 'coastal_experience', price: '5000', currency: 'KES', pricing_basis: 'per_person' },
+  { id: 103, name: 'Unpriced trip', description: 'Awaiting a price.', category: 'wildlife_safari', price: null, currency: 'KES', pricing_basis: 'per_person' },
+]
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/safaris/', route => route.fulfill({ json: { safaris: published } }))
+})
+test('catalogue filters, price sorting and empty state preserve API managed pricing', async ({ page }) => {
+  await page.goto('/experiences')
+  await expect(page.getByRole('heading', {name:'Coastal experiences',exact:true})).toBeVisible()
+  await expect(page.locator('.safari-card')).toHaveCount(3)
+  await page.getByRole('combobox', {name:'Sort',exact:true}).selectOption('low')
+  await expect(page.locator('.safari-card').first()).toContainText('Mida Creek')
+  await expect(page.locator('.safari-card').last()).toContainText('Price to be confirmed')
+  await page.getByLabel('Search experiences').fill('not a real trip')
+  await expect(page.getByRole('heading',{name:'No matching experiences'})).toBeVisible()
+  await page.getByRole('button',{name:'Reset filters'}).click()
+  await expect(page.locator('.safari-card')).toHaveCount(3)
+  await expect(page.getByRole('button',{name:'Book and pay (test)'})).toHaveCount(0)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+test('direct detail link uses published inventory and opens existing booking flow', async ({ page }) => {
+  await page.goto('/experience?id=101')
+  await expect(page.getByRole('heading',{name:'Gedi Ruins',exact:true})).toBeVisible()
+  await page.getByRole('button',{name:'Request booking',exact:true}).click()
+  await expect(page.getByRole('heading',{name:'Request Gedi Ruins'})).toBeFocused()
+  await page.getByRole('button',{name:'Close request'}).click()
+  await expect(page.getByRole('button',{name:'Request booking',exact:true})).toBeFocused()
+  await page.goto('/experience?id=999')
+  await expect(page.getByText('This experience is unavailable.',{exact:true})).toBeVisible()
+})
+test('failed catalogue load has recovery without false empty inventory', async ({ page }) => {
+  await page.route('**/api/safaris/', route=>route.fulfill({status:503,json:{}}))
+  await page.goto('/experiences')
+  await expect(page.getByRole('alert')).toContainText('Unable to load experiences')
+  await page.route('**/api/safaris/', route=>route.fulfill({json:{safaris:published}}))
+  await page.getByRole('button',{name:'Retry experiences'}).click()
+  await expect(page.locator('.safari-card')).toHaveCount(3)
+})

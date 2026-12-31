@@ -114,7 +114,7 @@ test('vehicle enquiry survives a lost response and retains admin follow-up detai
   await expect(page.getByRole('heading', { name: 'Enquiry received', exact: true })).toBeVisible()
   expect(state.calls).toBe(2)
   await signIn(page, 'second-admin')
-  await page.getByRole('button', { name: 'Vehicle Enquiries', exact: true }).click()
+  await page.getByRole('button', { name: 'Fleet & Transfers', exact: true }).click()
   await page.getByRole('searchbox').fill(name)
   await expect(page.locator('tbody tr')).toHaveCount(1)
   await page.getByRole('button', { name: /^View enquiry #/ }).click()
