@@ -12,3 +12,11 @@
 @media(max-width:1000px){.coast-filters{grid-template-columns:1fr 1fr}.safari-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.coast-hero{gap:30px}.coast-art{min-height:380px}}
 @media(max-width:650px){.site-header{padding:18px 22px;gap:12px}.site-brand{font-size:26px}.site-nav{gap:15px}.site-nav a{min-height:44px;font-size:12px}.coast-hero{grid-template-columns:1fr;padding:40px 24px;gap:30px}.coast-hero h1{font-size:66px}.coast-art{min-height:330px}.coast-sail{height:145px}.coast-caption{margin-top:25px!important}.coast-section{padding:40px 24px}.safari-grid,.coast-story,.coast-detail,.coast-route{grid-template-columns:1fr}.coast-route{padding:40px 24px}.coast-route>div{grid-template-columns:1fr;gap:25px}.coast-filters{padding:15px;gap:12px}.coast-filters label:first-child{grid-column:1/-1}.coast-footer{padding:32px 24px;display:grid}.admin-dashboard{grid-template-columns:1fr}.admin-navigation{display:grid;grid-template-columns:1fr 1fr}.coast-story{gap:15px}}
 .coast-eyebrow{font-family:'Poppins',Arial,sans-serif;font-weight:600}
+
+/* Image placement follows the approved Stitch editorial layout. */
+.coast-hero-photo{margin:0;background:var(--surface-alt);padding:10px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.coast-hero-photo img{width:100%;height:460px;object-fit:cover;object-position:65% center}
+.coast-hero-photo figcaption{font-size:10px;letter-spacing:1px;color:var(--muted);padding:10px 0 0;text-transform:uppercase}
+.coast-card-photo{width:100%;height:240px;object-fit:cover;object-position:center}
+.coast-detail-photo{width:100%;height:auto;max-height:520px;object-fit:cover;margin-top:24px}
+@media(max-width:650px){.coast-hero-photo{padding:8px}.coast-hero-photo img{height:300px;object-position:65% center}.coast-card-photo{height:235px}.coast-detail-photo{max-height:340px}}
