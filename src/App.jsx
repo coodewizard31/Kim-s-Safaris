@@ -4,6 +4,7 @@ import './CustomerForms.css'
 import './Coastal.css'
 import Contact from './Contact.jsx'
 import Home from './Home.jsx'
+import OurStory from './OurStory.jsx'
 import SiteHeader from './SiteHeader.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import Transport from './Transport.jsx'
@@ -13,6 +14,7 @@ import { paymentTestingEnabled } from './lib/paymentMode.js'
 const AdminLogin = lazy(() => import('./AdminLogin.jsx'))
 const pageTitles = {
   '/': 'Kim’s Safaris | Safari Experiences & Transport Enquiries',
+  '/our-story': 'Our Story | Kim’s Safaris',
   '/experiences': 'Coastal Experiences | Kim’s Safaris',
   '/experience': 'Experience | Kim’s Safaris',
   '/transport': 'Transport & Car Hire | Kim’s Safaris',
@@ -38,6 +40,7 @@ function App() {
   let page
   switch (path) {
     case '/': page = <Home />; break
+    case '/our-story': page = <OurStory />; break
     case '/experiences': page = <Home catalogue />; break
     case '/experience': page = <Home detail />; break
     case '/transport': page = <Transport />; break

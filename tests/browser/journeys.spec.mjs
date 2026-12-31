@@ -141,7 +141,7 @@ test('outsiders and anonymous users cannot read admin records, payments stay dis
 test('server errors recover and keyboard close restores the booking trigger', async ({ page }) => {
   await page.route('**/api/safaris/', route => route.fulfill({ status: 503, json: {} }))
   await page.goto('/')
-  await expect(page.getByRole('alert')).toContainText('Unable to load experiences')
+  await expect(page.locator('#experiences').getByRole('alert')).toContainText('Unable to load experiences')
   await page.unroute('**/api/safaris/')
   await page.getByRole('button', { name: 'Retry experiences' }).click()
   await page.goto('/experience?id=1')

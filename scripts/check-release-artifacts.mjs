@@ -2,10 +2,10 @@ import { readFile, readdir, access } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 const directory = resolve(process.argv[2] || 'dist')
-for (const path of ['index.html', 'transport/index.html', 'contact/index.html', 'admin/index.html', 'robots.txt', 'sitemap.xml']) {
+for (const path of ['index.html', 'transport/index.html', 'our-story/index.html', 'contact/index.html', 'admin/index.html', 'robots.txt', 'sitemap.xml']) {
   await access(resolve(directory, path))
 }
-for (const path of ['index.html', 'transport/index.html', 'contact/index.html', 'admin/index.html']) {
+for (const path of ['index.html', 'transport/index.html', 'our-story/index.html', 'contact/index.html', 'admin/index.html']) {
   const html = await readFile(resolve(directory, path), 'utf8')
   for (const [, asset] of html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g)) await access(resolve(directory, asset.slice(1)))
   if (path.startsWith('admin/') && (!html.includes('noindex,nofollow') || html.includes('rel="canonical"'))) {

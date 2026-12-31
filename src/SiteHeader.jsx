@@ -9,7 +9,7 @@ export default function SiteHeader({transport=false}) {
       <nav id="primary-nav" className={`site-nav${open ? ' is-open' : ''}`} aria-label="Main navigation">
         <a href={home ? '#experiences' : '/experiences'} aria-current={window.location.pathname==='/experiences' ? 'page' : undefined}>Experiences</a>
         <a href="/#destinations">Destinations</a><a href="/transport" aria-current={transport ? 'page' : undefined}>Transfers</a>
-        <a href="/#story">Our story</a><a className="nav-plan" href="/#enquiry">Plan my trip</a>
+        <a href="/our-story" aria-current={window.location.pathname.replace(/\/+$/, '') === '/our-story' ? 'page' : undefined}>Our story</a><a className="nav-plan" href="/#enquiry">Plan my trip</a>
       </nav>
     </div></header></>
 }

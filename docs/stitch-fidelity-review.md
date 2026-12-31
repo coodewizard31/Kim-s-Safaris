@@ -30,3 +30,10 @@ User-owned Stitch project: https://stitch.google.com/projects/900312828339154193
 ## Verification
 
 Local lint, unit tests, production build, release-artifact checks and desktop/mobile browser tests cover the changed public journeys and existing administrator protection. Browser fixtures verify layout without depending on hosted catalogue availability. Hosted read-only checks and the exact staging deployment must be recorded in the release handoff, separately from fixture results.
+
+## Our Story and bottom request form follow-up
+
+- Added /our-story with dedicated title, description, canonical metadata and sitemap entry. Navigation and the homepage story teaser link to this page.
+- Copy focuses on Kim's personal coordination, coastal experiences and own transport, using confirmed information only. No invented biography, founding date or credentials.
+- The homepage and story page share a permanently rendered request form. Catalogue loading, failure or an empty catalogue never removes contact/date/guest fields. Submission requires a published experience, with inline retry/contact recovery. Retrying retains entered details.
+- Review, supported booking fields, pending receipt and idempotency remain unchanged. Payments are not enabled.
