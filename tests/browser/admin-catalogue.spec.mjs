@@ -34,6 +34,7 @@ test('hidden draft, details, price, preview and visibility follow through to pub
  await details(page,name)
  await page.getByRole('button',{name:'Preview public card'}).click()
  await expect(page.locator('.catalogue-preview .safari-card')).toContainText(name)
+ expect(await page.locator('.catalogue-preview .coast-card-body h3').evaluate(element=>getComputedStyle(element).fontFamily)).toContain('Playfair Display')
  await expect(page.locator('.catalogue-preview .safari-card')).toContainText('Synthetic coastal description')
  await page.getByRole('button',{name:'Edit experience',exact:true}).click()
  await page.getByRole('button',{name:'Save details',exact:true}).click()
