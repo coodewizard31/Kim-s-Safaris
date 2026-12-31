@@ -11,7 +11,7 @@ function reviewValue(key, value) {
   return String(value)
 }
 
-function VehicleEnquiry({ selectedVehicle, onVehicleChange, selectRef, onLockedChange }) {
+function VehicleEnquiry({ embedded = false, selectedVehicle, onVehicleChange, selectRef, onLockedChange }) {
   const { busy, error, result, submit } = useCustomerSubmit('vehicle-enquiries', 'enquiry_id')
   const [review, setReview] = useState(null)
   const heading = useRef(null)
@@ -25,7 +25,7 @@ function VehicleEnquiry({ selectedVehicle, onVehicleChange, selectRef, onLockedC
   useEffect(() => { onLockedChange(Boolean(review || result)) }, [review, result, onLockedChange])
   return (
     <section
-      className="vehicle-enquiry"
+      className={`vehicle-enquiry${embedded ? " embedded-enquiry" : ""}${embedded && !review && !result ? " embedded-initial" : ""}`}
       id="vehicle-enquiry"
       aria-labelledby="vehicle-enquiry-title"
     >

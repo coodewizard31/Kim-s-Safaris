@@ -4,7 +4,7 @@ Source: authorised export of the user-owned Stitch project https://stitch.google
 
 The exact approved images were exported with code.html. PNG images were converted to JPEG quality 82 for web delivery. Composition is unchanged; responsive crops use CSS object-fit. The original PNG archive remains outside the repository.
 
-No photographer attribution or individual image licence was included. Availability in an export does not establish third-party copyright clearance. These assets are for the authorised staging design review and are labelled illustrative. Verify source rights and location accuracy before a production release. Do not describe pictured people as customers, a boat as an included vessel, or the exported vehicle as Kim's fleet. Vehicle image_9 is deliberately excluded.
+No photographer attribution or individual image licence was included. Availability in an export does not establish third-party copyright clearance. These assets are for the authorised staging design review and are labelled illustrative. Verify source rights and location accuracy before a production release. Do not describe pictured people as customers, a boat as an included vessel, or the exported vehicle as Kim's fleet. Vehicle image_9 is included for the authorised staging fidelity review only, with an illustrative fleet disclaimer in its alternative text and the site footer.
 
 | Export | Repository file | Placement |
 | --- | --- | --- |
@@ -16,3 +16,5 @@ No photographer attribution or individual image licence was included. Availabili
 | image_6.png | public/images/coastal/falconry-malindi.jpg | Matching experience cards/detail |
 | image_7.png | public/images/coastal/watamu-snake-farm.jpg | Matching experience cards/detail |
 | image_8.png | public/images/coastal/marafa.jpg | Matching experience cards/detail |
+
+| image_9.png | public/images/coastal/coastal-transfer.jpg | Story and transfer sidebar, illustrative |

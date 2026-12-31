@@ -133,7 +133,7 @@ function AdminLogin() {
       <section aria-labelledby="admin-login-title">
         <a href="/">Return to website</a>
 
-        <h1 id="admin-login-title">{admin ? 'Administrator dashboard' : 'Administrator sign-in'}</h1>
+        <h1 id="admin-login-title">{admin ? 'Administrator workspace' : 'Administrator sign-in'}</h1>
 
         {checking ? (
           <p role="status">Checking your session…</p>

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import './App.css'
+import './CustomerForms.css'
 import './Coastal.css'
 import Contact from './Contact.jsx'
 import Home from './Home.jsx'

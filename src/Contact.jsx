@@ -1,5 +1,4 @@
 import SiteHeader from './SiteHeader.jsx'
-import './CustomerForms.css'
 import './Transport.css'
 
 // Source: completed Kims Safaris Client Questionnaire (1).docx, section 6.

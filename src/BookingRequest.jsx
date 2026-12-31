@@ -3,13 +3,13 @@ import { kenyaDate } from './lib/customerRequest.js'
 import useCustomerSubmit from './lib/useCustomerSubmit.js'
 import { safariPrice } from './lib/safariPrice.js'
 
-export default function BookingRequest({ safari, onClose }) {
+export default function BookingRequest({ safari, onClose, experiences, onExperienceChange, focusOnMount = true }) {
   const heading = useRef(null)
   const [review, setReview] = useState(null)
   const { busy, error, result, submit } = useCustomerSubmit('bookings', 'booking_id')
-  useEffect(() => { heading.current?.focus() }, [result, review])
+  useEffect(() => { if (focusOnMount || result || review) heading.current?.focus() }, [result, review, focusOnMount])
   return <section className="customer-form" aria-labelledby="booking-request-title" aria-busy={busy}>
-    <h3 id="booking-request-title" ref={heading} tabIndex={-1}>{result ? 'Booking request received' : `Request ${safari.name}`}</h3>
+    <h3 id="booking-request-title" ref={heading} tabIndex={-1}>{result ? 'Request received' : `Request ${safari.name}`}</h3>
     {result ? <div role="status">
       <p>Reference: Booking #{result.booking_id}. Status: awaiting confirmation.</p>
       <p>{safari.name}, {result.travel_date}, {result.number_of_guests} guests.</p>
@@ -28,11 +28,12 @@ export default function BookingRequest({ safari, onClose }) {
       }} hidden={Boolean(review)}>
         <fieldset disabled={busy}>
           <legend>Your travel and contact details</legend>
+          {experiences && <label>Experience<select value={safari.id} onChange={e=>onExperienceChange(experiences.find(s=>String(s.id)===e.target.value))}>{experiences.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
           <label>Name<input name="customer_name" minLength={2} maxLength={200} autoComplete="name" required /></label>
           <label>Email<input name="email" type="email" maxLength={255} autoComplete="email" required /></label>
           <label>Phone, including country code for international numbers<input name="phone" type="tel" minLength={7} maxLength={30} pattern="[+0-9 ()-]+" autoComplete="tel" required /></label>
           <label>Travel date, Kenya time<input name="travel_date" type="date" min={kenyaDate()} required /></label>
-          <label>Number of guests<input name="number_of_guests" type="number" min="1" max="1000" step="1" defaultValue="1" required /></label>
+          <label>Number of guests<input name="number_of_guests" type="number" min="2" max="1000" step="1" defaultValue="2" required /></label>
           <p>We use these details to respond to your booking request. Do not include card details or M-Pesa PINs.</p>
           <button type="submit">Review booking request</button>
         </fieldset>

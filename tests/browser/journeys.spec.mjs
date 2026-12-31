@@ -13,13 +13,15 @@ async function signIn(page, identity = 'first-admin') {
   await page.getByLabel('Email address', { exact: true }).fill(`${identity}@example.test`)
   await page.getByLabel('Password', { exact: true }).fill('fixture-password')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  if (identity !== 'outsider' && page.viewportSize().width < 700) await page.getByRole('button', {name:'Open admin menu',exact:true}).click()
 }
 
 async function booking(page, name) {
   const loaded = page.waitForResponse(response => response.url().endsWith('/api/safaris/'))
   await page.goto('/')
   expect((await loaded).status()).toBe(200)
-  await page.getByRole('button', { name: 'Request booking', exact: true }).click()
+  await page.goto('/experience?id=1')
+  await page.getByRole('button', { name: 'Request this experience', exact: true }).click()
   await expect(page.getByText('Listed price:', { exact: false })).toBeVisible()
   await page.getByLabel('Name', { exact: true }).fill(name)
   await page.getByLabel('Email', { exact: true }).fill('browser@example.com')
@@ -51,14 +53,14 @@ test('lost booking response recovers one reference, then admin manages it', asyn
   await page.getByRole('button', { name: 'Send booking request' }).click()
   await expect(page.getByRole('alert')).toContainText('Receipt is uncertain')
   await page.getByRole('button', { name: 'Send booking request' }).click()
-  await expect(page.getByRole('heading', { name: 'Booking request received' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Request received' })).toBeFocused()
   const confirmation = await page.locator('.customer-form [role="status"]').innerText()
   await page.screenshot({ path: info.outputPath('booking-confirmation.png') })
   const id = confirmation.match(/Booking #(\d+)/)[1]
   expect(state.calls).toBe(2)
   await expect(page.getByText('This page does not send a confirmation email.')).toBeVisible()
   await signIn(page)
-  await page.getByRole('button', { name: 'Safari Bookings', exact: true }).click()
+  await page.getByRole('button', { name: 'Bookings & enquiries', exact: true }).click()
   await page.getByRole('searchbox').fill(name)
   await expect(page.locator('tbody tr')).toHaveCount(1)
   await page.getByRole('button', { name: `View booking #${id}`, exact: true }).click()
@@ -142,10 +144,11 @@ test('server errors recover and keyboard close restores the booking trigger', as
   await expect(page.getByRole('alert')).toContainText('Unable to load experiences')
   await page.unroute('**/api/safaris/')
   await page.getByRole('button', { name: 'Retry experiences' }).click()
-  await page.getByRole('button', { name: 'Request booking', exact: true }).press('Enter')
+  await page.goto('/experience?id=1')
+  await page.getByRole('button', { name: 'Request this experience', exact: true }).press('Enter')
   await expect(page.locator('#booking-request-title')).toBeFocused()
   await page.getByRole('button', { name: 'Close request' }).press('Enter')
-  await expect(page.getByRole('button', { name: 'Request booking', exact: true })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Request this experience', exact: true })).toBeFocused()
 })
 
 test('public routes, images and themes fit the viewport', async ({ page }) => {
@@ -159,7 +162,7 @@ test('public routes, images and themes fit the viewport', async ({ page }) => {
     }
     expect(await page.evaluate(async () => {
       await document.fonts.ready
-      return document.fonts.check('16px Montserrat') && document.fonts.check('600 16px Poppins')
+      return document.fonts.check('400 16px Poppins') && document.fonts.check('600 32px "Playfair Display"')
     })).toBe(true)
   }
   await page.goto('/transport')

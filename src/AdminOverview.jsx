@@ -15,7 +15,7 @@ export default function AdminOverview({ onOpen }) {
     !Array.isArray(data.recent_bookings) || !Array.isArray(data.recent_enquiries))
   return (
     <div>
-      <div className="admin-page-heading"><div><h2>Overview</h2><p>Bookings and enquiries from your saved records.</p></div>
+      <div className="admin-page-heading"><div><p className="coast-eyebrow">Operations overview</p><h2>Today’s requests & recent activity</h2><p>Review incoming trip enquiries, confirm arrangements, and track saved records.</p></div>
         <button type="button" disabled={loading} onClick={() => setRevision((value) => value + 1)}>Refresh overview</button></div>
       {loading && <p role="status">Loading overview…</p>}
       {(error || invalid) && <p role="alert">{error || 'Unexpected overview response. Refresh to try again.'}</p>}
