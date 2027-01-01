@@ -1,0 +1,95 @@
+import { test, expect } from '@playwright/test'
+import { samplePayments } from '../../src/lib/adminPreview.js'
+
+test.beforeEach(async ({ context }) => {
+  await context.route('**/*', route => ['localhost', '127.0.0.1'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort('blockedbyclient'))
+})
+async function signIn(page) {
+  await page.goto('/admin')
+  await page.getByLabel('Email address', { exact: true }).fill('first-admin@example.test')
+  await page.getByLabel('Password', { exact: true }).fill('fixture-password')
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page.getByText('Administrator access verified.')).toBeVisible()
+}
+async function open(page, name) {
+  if (page.viewportSize().width < 700) await page.getByRole('button', { name: 'Open admin menu', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Administrator dashboard' }).getByRole('button', { name, exact: true }).click()
+}
+async function screenshot(page, info, name) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true })
+}
+
+test('saved payment ledger handles references, filtering and separate sample data', async ({ page }, info) => {
+  let reads = 0
+  await page.route('**/api/payments/records', route => { reads++; return route.fulfill({ json: { total: 1, payments: [{ ...samplePayments[0], booking_id: 1 }] } }) })
+  await signIn(page)
+  await open(page, 'Payments')
+  await expect(page.getByRole('button', { name: 'View payment #901', exact: true })).toBeVisible()
+  await expect(page.locator('.admin-preview-banner')).toHaveCount(0)
+  await page.getByRole('button', { name: 'View payment #901', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Payment #901 details' })).toContainText(samplePayments[0].transaction_reference)
+  await expect(page.getByRole('button', { name: 'Open booking #1', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Sample preview', exact: true }).click()
+  await expect(page.locator('.admin-preview-banner')).toContainText('Fictional data')
+  await expect(page.locator('.payment-list > li')).toHaveCount(4)
+  expect(reads).toBe(1)
+  await page.getByLabel('Payment status', { exact: true }).selectOption('failed')
+  await expect(page.locator('.payment-list > li')).toHaveCount(1)
+  await page.getByLabel('Payment status', { exact: true }).selectOption('')
+  await page.getByRole('button', { name: 'View payment #901', exact: true }).click()
+  await screenshot(page, info, 'payments-preview')
+  await page.getByRole('button', { name: 'Saved records', exact: true }).click()
+  await expect(page.locator('.payment-list > li')).toHaveCount(1)
+  await expect(page.locator('.admin-preview-banner')).toHaveCount(0)
+})
+
+test('populated workspace previews support review without saving or sending requests', async ({ page }, info) => {
+  const writes = []
+  page.on('request', request => { if (/\/api\/(admin|payments)/.test(request.url()) && !['GET', 'OPTIONS'].includes(request.method())) writes.push(request.url()) })
+  await signIn(page)
+  await open(page, 'Customers')
+  await expect(page.locator('.admin-preview-banner')).toContainText('Nothing is saved or sent')
+  await expect(page.locator('.workspace-detail')).toContainText('KES 13,000.00')
+  await screenshot(page, info, 'customers-preview')
+  await page.getByLabel('Search customers').fill('guest-b')
+  await expect(page.locator('.preview-customer-list li')).toHaveCount(1)
+  await page.locator('.preview-customer-list button').click()
+  await expect(page.locator('.workspace-detail')).toContainText('Mida Creek')
+  await open(page, 'Analytics')
+  await screenshot(page, info, 'analytics-preview')
+  await page.getByLabel('Reporting period').selectOption('December 2026')
+  await expect(page.getByRole('img')).toHaveAttribute('aria-label', /December 2026/)
+  await page.getByRole('button', { name: 'Dark mode', exact: true }).click()
+  const chartColors = await page.evaluate(() => [getComputedStyle(document.querySelector('.chart-booking')).backgroundColor, getComputedStyle(document.querySelector('.chart-transfer')).backgroundColor])
+  expect(chartColors[0]).not.toBe(chartColors[1])
+  await screenshot(page, info, 'analytics-dark-preview')
+  await page.getByRole('button', { name: 'Dark mode', exact: true }).click()
+  await open(page, 'Partner Assignments')
+  await page.getByRole('button', { name: 'Apply to preview', exact: true }).click()
+  await page.getByLabel('Service role').selectOption('Guide')
+  await page.getByRole('button', { name: 'Apply to preview', exact: true }).click()
+  await page.getByLabel('Service role').selectOption('Supplier')
+  await page.getByRole('button', { name: 'Apply to preview', exact: true }).click()
+  for (const name of ['Sample driver A', 'Sample guide B', 'Sample supplier C']) await expect(page.locator('.workspace-split > div').first()).toContainText(name)
+  await screenshot(page, info, 'partners-preview')
+  await open(page, 'Settings & Activity')
+  await expect(page.locator('.privacy-example')).toContainText('g••••••@example.test')
+  await page.getByLabel('Mask sample contact details').uncheck()
+  await expect(page.locator('.privacy-example')).toContainText('guest-a@example.test')
+  await screenshot(page, info, 'settings-preview')
+  await open(page, 'Partner Assignments')
+  await expect(page.locator('.workspace-split > div').first().getByText('Unassigned', { exact: true })).toHaveCount(3)
+  expect(writes).toEqual([])
+})
+
+test('payment read errors and empty data never display invented records', async ({ page }) => {
+  await page.route('**/api/payments/records', route => route.fulfill({ status: 503, json: { detail: 'Payments temporarily unavailable' } }))
+  await signIn(page)
+  await open(page, 'Payments')
+  await expect(page.getByRole('alert')).toContainText('Payments temporarily unavailable')
+  await expect(page.locator('.payment-list')).toHaveCount(0)
+  await page.unroute('**/api/payments/records')
+  await page.getByRole('button', { name: 'Refresh payments' }).click()
+  await expect(page.getByText('No payment records yet.', { exact: true })).toBeVisible()
+})

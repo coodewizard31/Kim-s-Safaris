@@ -4,6 +4,8 @@ import AdminOverview from './AdminOverview.jsx'
 import AdminBookings from './AdminBookings.jsx'
 import AdminVehicleEnquiries from './AdminVehicleEnquiries.jsx'
 import AdminPrices from './AdminPrices.jsx'
+import AdminWorkspacePreview from './AdminWorkspacePreview.jsx'
+import { isAdminPreviewEnvironment, samplePayments } from './lib/adminPreview.js'
 
 const pages = [
   ['overview', 'Overview'], ['bookings', 'Bookings & enquiries'],
@@ -15,7 +17,11 @@ export default function AdminDashboard() {
   const [page, setPage] = useState('overview')
   const [menuOpen,setMenuOpen]=useState(false)
   const [recordId, setRecordId] = useState(null)
+  const [paymentPreview, setPaymentPreview] = useState(false)
+  const previewAllowed = isAdminPreviewEnvironment(window.location.hostname, import.meta.env.VITE_API_ORIGIN || '')
+  const previewPage = ['customers', 'analytics', 'partners', 'settings'].includes(page)
   function openPage(next, id = null) {
+    setPaymentPreview(false)
     setRecordId(id)
     setPage(next)
     setMenuOpen(false)
@@ -29,8 +35,12 @@ export default function AdminDashboard() {
         <a className="admin-public-link" href="/">View public catalogue ↗</a>
       </nav>
       <div className="admin-content" key={`${page}-${recordId ?? ''}`}>
-        {['customers','analytics','partners','settings'].includes(page) && <section className="admin-empty"><h2>{pages.find(([id])=>id===page)[1]}</h2><p>{({customers: 'A customer directory is not connected yet. Customer contact details remain available within authorised booking and transfer records.', analytics: 'Reporting is not connected yet. Review current request counts in Overview.', partners: 'Partner assignments are not connected yet. No supplier directory has been added.', settings: 'Both administrators use the same administrator permissions through separate accounts. Status activity history is available within each booking and transfer record. Expanded settings and catalogue activity history require backend support.'})[page]}</p><button type="button" onClick={()=>openPage(page === 'analytics' ? 'overview' : 'bookings')}>Open existing records</button></section>}
-        {page === 'payments' && <AdminPayments />}
+        {previewAllowed && (previewPage || page === 'payments') && <div className="admin-preview-controls">
+          {page === 'payments' && <div className="preview-mode-switch" role="group" aria-label="Payment data source"><button type="button" aria-pressed={!paymentPreview} onClick={() => setPaymentPreview(false)}>Saved records</button><button type="button" aria-pressed={paymentPreview} onClick={() => setPaymentPreview(true)}>Sample preview</button></div>}
+          {(previewPage || paymentPreview) && <div className="admin-preview-banner" role="note"><strong>Sample preview</strong><span>Fictional data. Preview changes reset when you leave. Nothing is saved or sent.</span></div>}
+        </div>}
+        {previewPage && (previewAllowed ? <AdminWorkspacePreview page={page} /> : <section className="admin-empty"><h2>{pages.find(([id]) => id === page)[1]}</h2><p>This workspace is not connected yet. Review existing customer details and activity inside booking and transfer records.</p><button type="button" onClick={() => openPage('bookings')}>Open existing records</button></section>)}
+        {page === 'payments' && <AdminPayments key={paymentPreview ? 'sample' : 'saved'} sample={previewAllowed && paymentPreview ? samplePayments : null} onOpenBooking={id => openPage('bookings', id)} />}
         {page === 'overview' && <AdminOverview onOpen={openPage} />}
         {page === 'bookings' && <AdminBookings initialId={recordId} />}
         {page === 'enquiries' && <AdminVehicleEnquiries initialId={recordId} />}
