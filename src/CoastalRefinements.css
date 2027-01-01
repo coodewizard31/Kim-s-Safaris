@@ -1,0 +1,90 @@
+/* User-approved refinement: balanced galleries, softer corners and quieter type. */
+:root { --radius-card: 18px; --radius-image: 14px; --radius-control: 999px; }
+.coast-main h1 { font-size: 52px; line-height: 58px; letter-spacing: -.8px; }
+.coast-main h2 { font-size: 32px; line-height: 40px; }
+.coast-main:not(.stitch-home) h1 { font-size: 44px; line-height: 52px; }
+.story-interest-grid h3 { font-size: 24px; line-height: 32px; }
+.destination-map h3, .steps-grid h3 { font: 600 16px/24px var(--font-body); }
+.home-transfer-strip h2, .transfer-sidebar h2 { font-size: 26px; line-height: 34px; }
+.coast-detail h2 { font-size: 24px; line-height: 32px; }
+.site-brand { font-size: 24px; line-height: 32px; }
+.site-nav a { font-size: 13px; }
+.coast-main .coast-intro, .coast-main .transfer-intro { font-size: 16px; line-height: 26px; }
+.hero-copy > p:not(.coast-eyebrow) { font-size: 16px; line-height: 26px; }
+.coast-main button, .coast-button, .site-nav .nav-plan { border-radius: var(--radius-control); }
+.site-menu-button, .coast-main input, .coast-main select, .coast-main textarea { border-radius: 10px; }
+.home-finder, .coast-filters, .customer-form, .home-enquiry form,
+.destination-map, .transfer-sidebar, .embedded-enquiry form,
+.embedded-enquiry .customer-review, .embedded-enquiry .transport-confirmation { border-radius: var(--radius-card); }
+.coast-hero-photo { padding: 10px; border-radius: 24px; }
+.coast-hero-photo img { height: 420px; border-radius: 18px; }
+.story-grid img, .coast-detail-photo, .transfer-sidebar img { border-radius: var(--radius-image); }
+.story-page-hero figure { border-radius: 24px; padding: 10px; overflow: hidden; }
+.story-page-hero img { border-radius: 18px; height: 420px; }
+.story-page-hero figcaption { padding: 8px 4px 0; }
+.featured-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.safari-grid { gap: 24px; }
+.safari-card { padding: 10px; border-radius: var(--radius-card); }
+.coast-card-photo, .featured-grid > .safari-card:first-child .coast-card-photo { height: 224px; border-radius: var(--radius-image); }
+.coast-card-body { padding: 16px 12px; gap: 8px; }
+.coast-card-body :is(h3,h4) { font: 600 22px/30px var(--font-heading); letter-spacing: -.2px; margin: 0; }
+.coast-card-body :is(h3,h4) a { text-decoration: none; }
+.coast-card-description { font-size: 14px; line-height: 22px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.coast-card-footer { padding: 12px 12px 8px; gap: 12px; }
+.coast-card-footer .coast-price { font-size: 14px; line-height: 22px; }
+.coast-card-footer a { font-size: 12px; }
+.featured-grid > .safari-card:not(:first-child) .coast-card-footer { flex-direction: row; align-items: center; gap: 12px; }
+.more-experiences > h3 { font: 600 24px/32px var(--font-heading); }
+.experience-groups { display: grid; gap: 40px; }
+.experience-group-heading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+.experience-group-heading :is(h2,h3) { font: 600 26px/34px var(--font-heading); margin: 0 0 4px; }
+.experience-group-heading :is(h2,h3) span { font: 400 14px/22px var(--font-body); color: var(--muted); }
+.experience-group-heading p { font-size: 14px; line-height: 22px; }
+.experience-browse { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
+.coast-main .experience-browse button { background: var(--surface); border: 1px solid var(--border); color: var(--primary); padding: 10px 16px; }
+.coast-main .experience-browse button[aria-pressed='true'] { background: #123e56; border-color: #123e56; color: #fff; }
+.experience-browse span { margin-left: 6px; font-weight: 400; }
+.experience-browse + .coast-filters { margin-top: 20px; }
+.customer-form h3 { font-size: 28px; line-height: 36px; }
+.home-enquiry .customer-form > h3 { font-size: 24px; line-height: 32px; }
+.coast-detail aside h2 { font-size: 24px; line-height: 32px; }
+/* Admin keeps comfortable control targets, with compact labels and headings. */
+.admin-authenticated { font-size: 14px; line-height: 22px; }
+.admin-content h2, .admin-content .catalogue-workspace h2 { font: 600 28px/36px var(--font-heading); }
+.admin-content h3 { font-size: 18px; line-height: 26px; }
+.admin-content .catalogue-editor > h3 { font: 600 20px/28px var(--font-heading); }
+.admin-metric strong { font: 600 28px/36px var(--font-heading); }
+.admin-navigation button { font-size: 13px; line-height: 20px; }
+.admin-login button { font-size: 13px; line-height: 20px; border-radius: 10px; min-height: 44px; }
+.admin-login .catalogue-group button { border-radius: 0; font-size: 13px; line-height: 20px; }
+.admin-content .catalogue-group h3 { font-size: 14px; line-height: 22px; }
+.catalogue-create p, .catalogue-record, .catalogue-preview > p { font-size: 13px; line-height: 21px; }
+.catalogue-group, .catalogue-create, .catalogue-editor, .admin-metric,
+.admin-recent, .admin-record-detail, .admin-content .admin-experience { border-radius: 12px; overflow: hidden; }
+.admin-content input, .admin-content select, .admin-content textarea,
+.admin-login .catalogue-editor input, .admin-content .catalogue-editor select,
+.admin-content .catalogue-editor textarea { font-size: 14px; line-height: 22px; border-radius: 8px; }
+.admin-content .admin-table :is(th,td) { font-size: 13px; line-height: 21px; }
+.admin-content .catalogue-preview .coast-card-body h3 { font: 600 22px/30px var(--font-heading); letter-spacing: -.2px; }
+.admin-content .catalogue-preview .coast-card-description { font-size: 14px; line-height: 22px; }
+.admin-content .catalogue-preview .coast-price { font-size: 14px; line-height: 22px; }
+@media (max-width: 1000px) {
+  .featured-grid, .safari-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .coast-main h1, .coast-main:not(.stitch-home) h1 { font-size: 30px; line-height: 36px; }
+  .coast-main h2 { font-size: 26px; line-height: 34px; }
+  .site-brand { font-size: 20px; line-height: 28px; }
+  .coast-hero-photo img { height: 240px; }
+  .story-page-hero img { height: 260px; }
+  .featured-grid, .safari-grid { grid-template-columns: 1fr; gap: 20px; }
+  .coast-card-photo, .featured-grid > .safari-card:first-child .coast-card-photo { height: 220px; }
+  .coast-card-body { padding: 16px 10px; }
+  .coast-card-footer { padding: 10px; flex-wrap: wrap; }
+  .experience-group-heading :is(h2,h3) { font-size: 23px; line-height: 31px; }
+  .experience-groups { gap: 32px; }
+  .experience-browse { gap: 8px; }
+  .coast-main .experience-browse button { font-size: 12px; padding: 9px 12px; }
+  .admin-content h2, .admin-content .catalogue-workspace h2 { font-size: 24px; line-height: 32px; }
+  .admin-content .catalogue-editor > h3 { font-size: 20px; line-height: 28px; }
+}

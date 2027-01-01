@@ -11,6 +11,7 @@ async function catalogue(page,identity='first-admin'){
  if(page.viewportSize().width<700) await page.getByRole('button',{name:'Open admin menu'}).click()
  await page.getByRole('button',{name:'Experiences & Pricing',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Catalogue & hidden drafts'})).toBeVisible()
+ expect(await page.getByRole('heading',{name:'Catalogue & hidden drafts'}).evaluate(heading=>parseFloat(getComputedStyle(heading).fontSize))).toBeLessThanOrEqual(28)
  await expect(page.locator('.catalogue-group button').first()).toBeEnabled()
 }
 async function details(page,name){
