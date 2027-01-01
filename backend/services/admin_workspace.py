@@ -10,7 +10,7 @@ def workspace_enabled():
     if service == 'srv-dc6megu8bjmc738fnfh0':
         return True
     if service == 'srv-dcdaj859el5s73e78rgg':
-        return os.getenv('ADMIN_WORKSPACE_ENABLED') == 'true'
+        return os.getenv('ADMIN_WORKSPACE_ENABLED', 'true') == 'true'
     return not service and os.getenv('ADMIN_WORKSPACE_TEST_MODE') == 'true'
 
 def require_workspace():

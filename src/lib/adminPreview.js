@@ -5,7 +5,7 @@ export function isAdminPreviewEnvironment(hostname, apiOrigin) {
 }
 export function isSavedWorkspaceEnabled(hostname, apiOrigin, productionEnabled) {
   return isAdminPreviewEnvironment(hostname, apiOrigin) ||
-    (productionEnabled === 'true' &&
+    (productionEnabled !== 'false' &&
       ['kimsafaris.com', 'www.kimsafaris.com', 'kims-safaris-website.onrender.com'].includes(hostname) &&
       apiOrigin === 'https://kims-safaris-api.onrender.com')
 }
