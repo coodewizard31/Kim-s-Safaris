@@ -16,6 +16,11 @@ export function checkRenderBuild(env) {
     try { role = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()).role } catch { /* Reject below. */ }
     if (role !== 'anon') throw new Error('Use a Supabase publishable key or legacy anon key for the browser.')
   }
+  if (env.VITE_ADMIN_WORKSPACE_ENABLED === 'true' && !(
+    env.PUBLIC_SITE_ORIGIN === 'https://kimsafaris.com' &&
+    env.VITE_API_ORIGIN === 'https://kims-safaris-api.onrender.com' &&
+    env.VITE_ENABLE_PAYMENT_SANDBOX !== 'true'
+  )) throw new Error('The production workspace requires the production site and API with payment checkout disabled.')
   if (env.VITE_ENABLE_PAYMENT_SANDBOX === 'true' && !(
     env.VITE_PAYMENTS_ENVIRONMENT === 'staging' &&
     env.PUBLIC_SITE_ORIGIN === 'https://kims-safaris-staging-website.onrender.com' &&

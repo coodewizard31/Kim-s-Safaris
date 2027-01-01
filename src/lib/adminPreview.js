@@ -3,6 +3,12 @@ export function isAdminPreviewEnvironment(hostname, apiOrigin) {
   return (hostname === 'kims-safaris-staging-website.onrender.com' && apiOrigin === 'https://kims-safaris-staging-api.onrender.com') ||
     (['localhost', '127.0.0.1'].includes(hostname) && !apiOrigin)
 }
+export function isSavedWorkspaceEnabled(hostname, apiOrigin, productionEnabled) {
+  return isAdminPreviewEnvironment(hostname, apiOrigin) ||
+    (productionEnabled === 'true' &&
+      ['kimsafaris.com', 'www.kimsafaris.com', 'kims-safaris-website.onrender.com'].includes(hostname) &&
+      apiOrigin === 'https://kims-safaris-api.onrender.com')
+}
 export const samplePayments = [
   { id: 901, booking_id: 701, provider: 'paystack_test', payment_method: 'card', amount: '13000.00', currency: 'KES', status: 'paid', transaction_reference: 'sample-paystack-card-901-not-a-real-transaction', created_at: '2027-01-01T08:20:00Z' },
   { id: 902, booking_id: 702, provider: 'paystack_test', payment_method: 'mobile_money', amount: '10000.00', currency: 'KES', status: 'pending', transaction_reference: null, created_at: '2027-01-01T08:30:00Z' },

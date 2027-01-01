@@ -6,7 +6,7 @@ import AdminVehicleEnquiries from './AdminVehicleEnquiries.jsx'
 import AdminPrices from './AdminPrices.jsx'
 import AdminWorkspacePreview from './AdminWorkspacePreview.jsx'
 import AdminWorkspace, { WorkspaceAlerts } from './AdminWorkspace.jsx'
-import { isAdminPreviewEnvironment, samplePayments } from './lib/adminPreview.js'
+import { isAdminPreviewEnvironment, isSavedWorkspaceEnabled, samplePayments } from './lib/adminPreview.js'
 
 const pages = [
   ['overview', 'Overview'], ['bookings', 'Bookings & enquiries'],
@@ -20,7 +20,10 @@ export default function AdminDashboard() {
   const [recordId, setRecordId] = useState(null)
   const [paymentPreview, setPaymentPreview] = useState(false)
   const [settingsRevision, setSettingsRevision] = useState(0)
-  const previewAllowed = isAdminPreviewEnvironment(window.location.hostname, import.meta.env.VITE_API_ORIGIN || '')
+  const hostname = window.location.hostname
+  const apiOrigin = import.meta.env.VITE_API_ORIGIN || ''
+  const previewAllowed = isAdminPreviewEnvironment(hostname, apiOrigin)
+  const workspaceEnabled = isSavedWorkspaceEnabled(hostname, apiOrigin, import.meta.env.VITE_ADMIN_WORKSPACE_ENABLED)
   const previewPage = ['customers', 'analytics', 'partners', 'settings'].includes(page)
   function openPage(next, id = null) {
     setPaymentPreview(false)
@@ -36,13 +39,13 @@ export default function AdminDashboard() {
           onClick={() => openPage(id)}>{title}</button>)}
         <a className="admin-public-link" href="/">View public catalogue ↗</a>
       </nav>
-      {previewAllowed && <div className="workspace-alert-container"><WorkspaceAlerts revision={settingsRevision} onOpen={openPage} /></div>}
+      {workspaceEnabled && <div className="workspace-alert-container"><WorkspaceAlerts revision={settingsRevision} onOpen={openPage} /></div>}
       <div className="admin-content" key={`${page}-${recordId ?? ''}`}>
         {previewAllowed && (previewPage || page === 'payments') && <div className="admin-preview-controls">
           {<div className="preview-mode-switch" role="group" aria-label="Workspace data source"><button type="button" aria-pressed={!paymentPreview} onClick={() => setPaymentPreview(false)}>Saved records</button><button type="button" aria-pressed={paymentPreview} onClick={() => setPaymentPreview(true)}>Sample preview</button></div>}
           {paymentPreview && <div className="admin-preview-banner" role="note"><strong>Sample preview</strong><span>Fictional data. Preview changes reset when you leave. Nothing is saved or sent.</span></div>}
         </div>}
-        {previewPage && (previewAllowed ? (paymentPreview ? <AdminWorkspacePreview page={page} /> : <AdminWorkspace page={page} onOpen={openPage} onSettingsSaved={() => setSettingsRevision(value => value + 1)} />) : <section className="admin-empty"><h2>{pages.find(([id]) => id === page)[1]}</h2><p>This workspace is not connected yet. Review existing customer details and activity inside booking and transfer records.</p><button type="button" onClick={() => openPage('bookings')}>Open existing records</button></section>)}
+        {previewPage && (workspaceEnabled ? (paymentPreview ? <AdminWorkspacePreview page={page} /> : <AdminWorkspace page={page} onOpen={openPage} onSettingsSaved={() => setSettingsRevision(value => value + 1)} />) : <section className="admin-empty"><h2>{pages.find(([id]) => id === page)[1]}</h2><p>This workspace is not connected yet. Review existing customer details and activity inside booking and transfer records.</p><button type="button" onClick={() => openPage('bookings')}>Open existing records</button></section>)}
         {page === 'payments' && <AdminPayments key={paymentPreview ? 'sample' : 'saved'} sample={previewAllowed && paymentPreview ? samplePayments : null} onOpenBooking={id => openPage('bookings', id)} />}
         {page === 'overview' && <AdminOverview onOpen={openPage} />}
         {page === 'bookings' && <AdminBookings initialId={recordId} />}

@@ -93,8 +93,8 @@ def analytics(start: date, end: date, user=Depends(require_admin), db: Session=D
             local_day = date.fromisoformat(local_day) if isinstance(local_day,str) else local_day
             weeks[(local_day-start).days//7][kind] += count
     payments = db.query(Payment).filter(Payment.created_at>=since,Payment.created_at<until)
-    # This rollout is staging-only. Provider labels alone do not prove live revenue.
-    return {'start':start,'end':end,'timezone':'Africa/Nairobi','totals':totals,'statuses':statuses,'weeks':weeks,'excluded_test_payments':payments.count(),'paid_amounts':[], 'payment_reporting':'excluded_in_staging'}
+    # This report excludes payments. Provider labels alone do not establish revenue or settlement.
+    return {'start':start,'end':end,'timezone':'Africa/Nairobi','totals':totals,'statuses':statuses,'weeks':weeks,'excluded_test_payments':payments.count(),'paid_amounts':[], 'payment_reporting':'excluded'}
 
 class PartnerInput(BaseModel):
     model_config = ConfigDict(extra='forbid',str_strip_whitespace=True)

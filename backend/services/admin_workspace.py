@@ -1,4 +1,4 @@
-"""Staging-only workspace rollout and transactional assignment release."""
+"""Admin workspace rollout and transactional assignment release."""
 import json
 import os
 from datetime import datetime, timezone
@@ -6,7 +6,12 @@ from fastapi import HTTPException
 from models.admin_workspace import AdminAssignment, AdminWorkspaceAudit
 
 def workspace_enabled():
-    return os.getenv('RENDER_SERVICE_ID') == 'srv-dc6megu8bjmc738fnfh0' or os.getenv('ADMIN_WORKSPACE_TEST_MODE') == 'true'
+    service = os.getenv('RENDER_SERVICE_ID')
+    if service == 'srv-dc6megu8bjmc738fnfh0':
+        return True
+    if service == 'srv-dcdaj859el5s73e78rgg':
+        return os.getenv('ADMIN_WORKSPACE_ENABLED') == 'true'
+    return not service and os.getenv('ADMIN_WORKSPACE_TEST_MODE') == 'true'
 
 def require_workspace():
     if not workspace_enabled():
