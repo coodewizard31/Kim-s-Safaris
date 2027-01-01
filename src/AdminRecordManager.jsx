@@ -11,7 +11,7 @@ const settings = {
   booking: { path: 'bookings', list: 'bookings', singular: 'booking', title: 'Bookings & enquiries',
     statuses: ['pending', 'confirmed', 'cancelled'] },
   enquiry: { path: 'vehicle-enquiries', list: 'enquiries', singular: 'enquiry', title: 'Transfer requests',
-    statuses: ['pending', 'contacted', 'completed', 'cancelled'] },
+    statuses: ['pending', 'contacted', 'confirmed', 'completed', 'cancelled'] },
 }
 
 export default function AdminRecordManager({ kind, initialId = null }) {

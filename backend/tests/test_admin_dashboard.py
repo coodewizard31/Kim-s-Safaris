@@ -45,7 +45,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual([r['id'] for r in data['recent_bookings']], [3, 2, 1])
         self.assertEqual([r['id'] for r in data['recent_enquiries']], [2, 1])
 
-    def test_vehicle_details_and_all_sixteen_transitions(self):
+    def test_vehicle_details_and_all_twenty_five_transitions(self):
         self.seed_enquiries()
         status, data = self.call(path='/admin/vehicle-enquiries')
         self.assertEqual(status, 200)
@@ -55,7 +55,7 @@ class DashboardTests(unittest.TestCase):
                            'passengers': 4, 'notes': 'Child seat requested', 'email': 'vehicle@example.com',
                            'pickup_datetime': '2030-01-01T07:30:00+00:00'}.items():
             self.assertEqual(item[key], value)
-        statuses = ['pending', 'contacted', 'completed', 'cancelled']
+        statuses = ['pending', 'contacted', 'confirmed', 'completed', 'cancelled']
         for source in statuses:
             for target in statuses:
                 with self.subTest(source=source, target=target):
@@ -67,7 +67,7 @@ class DashboardTests(unittest.TestCase):
                     self.assertEqual(data['enquiry']['status'], target)
                     with self.Session() as db:
                         self.assertEqual(db.get(VehicleEnquiry, 1).status, target)
-        self.assertEqual(len(self.call(path='/admin/vehicle-enquiries/1/history')[1]['history']), 12)
+        self.assertEqual(len(self.call(path='/admin/vehicle-enquiries/1/history')[1]['history']), 20)
 
     def test_audit_is_record_scoped_and_attributes_admin_and_timestamp(self):
         self.seed_enquiries()
@@ -111,7 +111,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_vehicle_validation_and_missing_record(self):
         self.seed_enquiries()
-        for payload in [{}, {'status': 'confirmed'}, {'status': None}, {'status': 'pending', 'notes': 'overwrite'}]:
+        for payload in [{}, {'status': 'approved'}, {'status': None}, {'status': 'pending', 'notes': 'overwrite'}]:
             self.assertEqual(self.call('PATCH', '/admin/vehicle-enquiries/1/status', payload)[0], 422)
         self.assertEqual(self.call('PATCH', '/admin/vehicle-enquiries/999/status', {'status': 'pending'})[0], 404)
 

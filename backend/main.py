@@ -24,6 +24,9 @@ app.include_router(bookings_router)
 app.include_router(safaris_router)
 app.include_router(vehicle_enquiries_router)
 app.include_router(admin_router)
+from routes.admin_workspace import router as workspace_router, public_router as workspace_public_router
+app.include_router(workspace_router)
+app.include_router(workspace_public_router)
 
 
 @app.get("/")
@@ -48,6 +51,11 @@ def readiness(db=Depends(get_db)):
         for table in ('bookings', 'vehicle_enquiries'):
             db.execute(text(f'SELECT request_key, request_digest FROM {table} WHERE false'))
         db.execute(text('SELECT id FROM admin_status_audit WHERE false'))
+        from services.admin_workspace import workspace_enabled
+        if workspace_enabled():
+            for table in ('admin_partners', 'admin_assignments', 'admin_workspace_settings'):
+                db.execute(text(f'SELECT id, version FROM {table} WHERE false'))
+            db.execute(text('SELECT id FROM admin_workspace_audit WHERE false'))
         if os.getenv('CUSTOMER_RATE_LIMITS_ENABLED') == 'true':
             db.execute(text('SELECT key, bucket, count FROM payment_rate_limits WHERE false'))
     except Exception as error:

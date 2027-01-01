@@ -14,6 +14,7 @@ async function signIn(page) {
 async function open(page, name) {
   if (page.viewportSize().width < 700) await page.getByRole('button', { name: 'Open admin menu', exact: true }).click()
   await page.getByRole('navigation', { name: 'Administrator dashboard' }).getByRole('button', { name, exact: true }).click()
+  if (name !== 'Payments') await page.getByRole('button', { name: 'Sample preview', exact: true }).click()
 }
 async function screenshot(page, info, name) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

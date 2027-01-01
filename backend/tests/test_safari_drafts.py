@@ -4,6 +4,7 @@ import json
 import os
 from io import BytesIO
 import unittest
+from urllib.parse import urlsplit
 from unittest.mock import patch
 
 with patch.dict(os.environ, {"DATABASE_URL": "postgresql+psycopg://test:test@127.0.0.1:1/test"}):
@@ -20,10 +21,11 @@ with patch.dict(os.environ, {"DATABASE_URL": "postgresql+psycopg://test:test@127
 
 async def request(app, method, path, payload=None, token=None, headers=None):
     messages = []
+    parsed = urlsplit(path)
     body = json.dumps(payload).encode() if payload is not None else b''
     scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
-             "method": method, "scheme": "http", "path": path, "raw_path": path.encode(),
-             "query_string": b'', "root_path": '', "headers": [(b'content-type', b'application/json')],
+             "method": method, "scheme": "http", "path": parsed.path, "raw_path": parsed.path.encode(),
+             "query_string": parsed.query.encode(), "root_path": '', "headers": [(b'content-type', b'application/json')],
              "server": ('test', 80), "client": ('test', 123)}
     scope['headers'].extend((k.lower().encode(), v.encode()) for k, v in (headers or {}).items())
     if token:

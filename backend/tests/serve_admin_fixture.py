@@ -7,6 +7,7 @@ import tempfile
 # This server must never consume deployment settings or activate payments.
 os.environ['PYTHON_DOTENV_DISABLED'] = '1'
 os.environ['PAYMENTS_ENABLED'] = 'false'
+os.environ['ADMIN_WORKSPACE_TEST_MODE'] = 'true'
 os.environ['PAYMENTS_SANDBOX_AUTHORIZED'] = 'false'
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -42,7 +43,14 @@ def main():
     install_customer_security(app)
     VehicleEnquiry.__table__.create(fixture.engine)
     Payment.__table__.create(fixture.engine)
+    from routes.admin_workspace import router as workspace, public_router
+    from models.admin_workspace import AdminPartner, AdminAssignment, AdminWorkspaceSettings, AdminWorkspaceAudit
+    for model in (AdminPartner, AdminAssignment, AdminWorkspaceSettings, AdminWorkspaceAudit):
+        model.__table__.create(fixture.engine)
+    app.include_router(workspace)
+    app.include_router(public_router)
     with fixture.Session() as db:
+        db.add(AdminWorkspaceSettings(id=1,pending_alerts=False,version=1))
         safari = db.get(SafariPackage, 1)
         safari.description = 'A wildlife experience in Amboseli.'
         safari.category = 'wildlife_safari'

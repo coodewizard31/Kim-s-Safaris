@@ -238,7 +238,7 @@ class BookingStatusUpdate(BaseModel):
 
 class EnquiryStatusUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    status: Literal["pending", "contacted", "completed", "cancelled"]
+    status: Literal["pending", "contacted", "confirmed", "completed", "cancelled"]
 
 
 def utc_datetime(value):
@@ -317,6 +317,9 @@ def change_status(db, model, record_type, record_id, status, user):
         db.add(AdminStatusAudit(record_type=record_type, record_id=record.id,
                                 previous_status=record.status, new_status=status,
                                 admin_user_id=user["id"]))
+        if record.status == 'confirmed' and status != 'confirmed':
+            from services.admin_workspace import release_assignments
+            release_assignments(db, record_type, record_id, user)
         record.status = status
     db.commit()
     db.refresh(record)

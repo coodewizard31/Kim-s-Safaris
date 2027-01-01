@@ -1,6 +1,6 @@
 # Staging admin workspace review
 
-This release changes frontend presentation only. Production, payment activation, database schema, authentication and saved status auditing are unchanged.
+The original design previews remain available under Sample preview. Saved records is now the default for the connected staging workspaces. See admin-workspace-backend.md for the implemented routes, private tables and deployment boundaries. Production and payment activation are unchanged.
 
 ## Review in staging
 
@@ -19,14 +19,14 @@ A Sample preview banner identifies fictional screens. Preview actions never writ
 
 Payments reads the existing authenticated records endpoint. Payment status does not confirm a booking. This release adds no charge, refund, invoice, settlement or payout operation.
 
-Customers, Analytics, Partner Assignments and Settings are design previews, not finished backend features. Customer identity matching, duplicates and profile edits are not implemented. Analytics totals are fictional, not business revenue. Partner assignments do not check availability or save allocations. Settings controls do not change account access, privacy policy, retention or payment activation. Existing real activity history remains inside each booking and transfer record.
+Within Sample preview, Customers, Analytics, Partner Assignments and Settings use fictional in-memory data. Customer identity matching, duplicates and profile edits are not implemented. Analytics totals are fictional, not business revenue. Partner assignments do not check availability or save allocations. Settings controls do not change account access, privacy policy, retention or payment activation. Existing real activity history remains inside each booking and transfer record.
 
-## Dependencies before connecting the proposed modules
+## Current connection status
 
-1. Customers: define a customer identity and contact-matching strategy, then implement authenticated profile/history reads with explicit links to bookings, transfers and payments. Avoid merging people based only on a shared name.
-2. Analytics: define report dates in Africa/Nairobi, status definitions and test-transaction exclusion. Implement bounded server reports before presenting business totals.
-3. Partners: add reviewed partner/service and assignment models, migrations, availability validation, concurrent-edit protection and backend audit history. Keep notification sending a separate explicit action.
-4. Settings and privacy: define supported settings, account-management permissions, retention/deletion processes and policy content. Add server-side validation and audit events for important edits. Existing administrator accounts must retain equal access.
-5. Unified activity: add an authorised, paginated backend feed before replacing the fictional combined example. Keep immutable actor IDs and timestamps.
+- Customers now reads conservative contact groups and request/payment history from authenticated endpoints. Verified customer account creation and automatic person merging are not introduced.
+- Analytics now reads bounded, Kenya-time request reports. All staging payments stay out of business-revenue totals.
+- Partners and Assignments now have private models, active/inactive records, confirmed-request validation, version checks and immutable audit history. Notifications remain off.
+- Settings now saves business contact overrides and in-app enquiry alert preferences. Privacy-policy edits, retention/deletion, payment activation and account permissions remain outside these settings.
+- Activity now has an authenticated, paginated backend feed combining request status changes with partner, assignment and settings events.
 
 Mock layout checks complement, rather than replace, signed-in staging persistence and administrator-permission checks.
