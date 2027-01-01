@@ -1,0 +1,42 @@
+/* Compact request review, scoped to administration. */
+.admin-records .request-eyebrow { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.request-workspace { display: grid; grid-template-columns: minmax(250px, .85fr) minmax(0, 1.5fr); gap: 20px; align-items: start; }
+.request-queue, .request-placeholder { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.request-queue-heading, .request-history-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.request-queue-heading { padding: 18px; border-bottom: 1px solid var(--border); }
+.admin-records .request-queue-heading h3, .admin-records .request-placeholder h3 { margin: 0; font-size: 16px; }
+.request-queue-heading > span, .request-history-heading > span { font-size: 11px; color: var(--muted); }
+.request-list { list-style: none; padding: 0; margin: 0; max-height: 740px; overflow-y: auto; }
+.request-list li + li { border-top: 1px solid var(--border); }
+.admin-records button.request-queue-item { display: flex; flex-direction: column; align-items: stretch; gap: 7px; width: 100%; padding: 18px; border: 0; border-left: 3px solid transparent; border-radius: 0; text-align: left; background: transparent; color: var(--text); font-weight: 400; line-height: 1.5; }
+.admin-records button.request-queue-item:hover, .admin-records button.request-queue-item.is-selected { background: color-mix(in srgb, var(--text) 5%, var(--surface)); border-left-color: currentColor; }
+.request-queue-item strong { font-size: 14px; }
+.request-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.request-reference, .request-meta { font-size: 12px; color: var(--muted); }
+.request-route { font-size: 13px; overflow-wrap: anywhere; }
+.request-empty, .request-placeholder { padding: 24px; }
+.request-placeholder p { color: var(--muted); }
+.admin-records .admin-record-detail { margin-top: 0; padding: 22px; min-width: 0; border-radius: 12px; }
+.admin-records .admin-record-detail .admin-page-heading { margin-bottom: 20px; }
+.admin-records .admin-detail-grid { gap: 18px; }
+.admin-records .admin-detail-grid dt { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.admin-records .admin-detail-grid dd { font-size: 13px; overflow-wrap: anywhere; }
+.admin-records .admin-record-detail > p { font-size: 12px; line-height: 1.7; }
+.admin-records .request-status-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 20px; border-top: 1px solid var(--border); }
+.admin-records .request-status-form label { flex-basis: 100%; margin: 0; font-size: 12px; }
+.admin-records .request-status-form select { flex: 1; min-width: 130px; margin: 0; }
+.admin-records .admin-audit { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.admin-records .admin-audit h4 { margin: 0; font-size: 15px; }
+.admin-records .admin-audit > button { margin: 12px 0; }
+.admin-records .admin-audit ol { list-style: none; padding: 0 0 0 12px; margin: 8px 0 0 5px; border-left: 1px solid var(--border); }
+.admin-records .admin-audit li { position: relative; padding: 0 0 18px 12px; border: 0; }
+.admin-records .admin-audit li::before { content: ''; position: absolute; left: -16px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--text); }
+.admin-records .admin-audit li p { margin: 5px 0; font-size: 11px; overflow-wrap: anywhere; }
+.request-history-transition { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.admin-records .admin-user-id { font-size: 11px; overflow-wrap: anywhere; }
+@media (max-width: 1050px) { .request-workspace { grid-template-columns: 1fr; } .request-list { max-height: 420px; } .request-placeholder { display: none; } }
+@media (max-width: 600px) { .admin-records .admin-record-detail { padding: 16px; } .request-history-heading { align-items: flex-start; flex-direction: column; gap: 4px; } .admin-records .request-status-form button { width: 100%; } }
+.admin-records .admin-page-heading > button, .admin-records .admin-audit > button, .admin-records .admin-confirmation button:last-child { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
+.admin-records .admin-page-heading > button:hover, .admin-records .admin-audit > button:hover, .admin-records .admin-confirmation button:last-child:hover { background: var(--hover-bg); }
+.admin-records .admin-detail-grid dd:has(> a) { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.admin-records .request-queue { border-radius: 12px; }

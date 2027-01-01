@@ -8,9 +8,9 @@ import AdminAuditHistory from './AdminAuditHistory.jsx'
 import { matchesRecord } from './lib/adminRecords.js'
 
 const settings = {
-  booking: { path: 'bookings', list: 'bookings', singular: 'booking', title: 'Safari Bookings',
+  booking: { path: 'bookings', list: 'bookings', singular: 'booking', title: 'Bookings & enquiries',
     statuses: ['pending', 'confirmed', 'cancelled'] },
-  enquiry: { path: 'vehicle-enquiries', list: 'enquiries', singular: 'enquiry', title: 'Vehicle Enquiries',
+  enquiry: { path: 'vehicle-enquiries', list: 'enquiries', singular: 'enquiry', title: 'Transfer requests',
     statuses: ['pending', 'contacted', 'completed', 'cancelled'] },
 }
 
@@ -79,7 +79,7 @@ export default function AdminRecordManager({ kind, initialId = null }) {
   return (
     <div className="admin-records">
       <div className="admin-page-heading">
-        <div><h2>{config.title}</h2><p>Newest first. Review customer details before changing status.</p></div>
+        <div><p className="request-eyebrow">{booking ? "Safari bookings" : "Fleet & transfers"}</p><h2>{config.title}</h2><p>Review requests, follow up and keep a clear status history.</p></div>
         <button type="button" onClick={refresh} disabled={loading || saving}>Refresh records</button>
       </div>
       <div className="admin-filters">
@@ -103,29 +103,27 @@ export default function AdminRecordManager({ kind, initialId = null }) {
       {!loading && !error && !invalid && (
         <>
           <p className="admin-result-count">{visible.length} of {records.length} records</p>
-          {visible.length === 0 ? <p>{records.length === 0 ? 'No records yet.' : 'No records match your search and status filter.'}</p> : (
-            <div className="admin-table-scroll" tabIndex={0} role="region" aria-label={`${config.title} table, scroll horizontally on small screens`}>
-              <table className="admin-table">
-                <caption className="admin-sr-only">{config.title}, newest first</caption>
-                <thead><tr><th scope="col">ID / Customer</th><th scope="col">Contact</th>
-                  <th scope="col">{booking ? 'Safari / Travel' : 'Vehicle / Pickup (EAT)'}</th>
-                  <th scope="col">{booking ? 'Guests' : 'Passengers'}</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead>
-                <tbody>{visible.map((record) => (
-                  <tr key={record.id}>
-                    <th scope="row">#{record.id}<br />{record.customer_name}</th>
-                    <td>{record.email || 'No email'}<br />{record.phone}</td>
-                    <td>{booking ? record.safari_name || 'Experience unavailable' : label(record.vehicle)}<br />
-                      {booking ? travelDate(record.travel_date) : kenyaTime(record.pickup_datetime)}</td>
-                    <td>{booking ? record.number_of_guests : record.passengers}</td>
-                    <td><span className={`admin-status admin-status-${record.status}`}>{label(record.status)}</span></td>
-                    <td><button type="button" aria-label={`View ${config.singular} #${record.id}`} disabled={saving}
-                      ref={(node) => { if (node) detailTriggers.current.set(record.id, node); else detailTriggers.current.delete(record.id) }}
-                      onClick={() => { setSelectedId(record.id); setConfirmation(null); setSaveError('') }}>View details</button></td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            </div>
-          )}
+          <div className="request-workspace">
+          <section className="request-queue" aria-label="Request list">
+            <div className="request-queue-heading"><h3>Latest requests</h3><span>Newest first</span></div>
+            {visible.length === 0 ? <p className="request-empty">{records.length === 0 ? 'No records yet.' : 'No records match your search and status filter.'}</p> : (
+              <ul className="request-list">{visible.map((record) => (
+                <li key={record.id}>
+                  <button type="button" className={`request-queue-item${selectedId === record.id ? ' is-selected' : ''}`}
+                    aria-label={`View ${config.singular} #${record.id}`} aria-pressed={selectedId === record.id} disabled={saving}
+                    ref={(node) => { if (node) detailTriggers.current.set(record.id, node); else detailTriggers.current.delete(record.id) }}
+                    onClick={() => { setSelectedId(record.id); setConfirmation(null); setSaveError('') }}>
+                    <span className="request-row"><span className="request-reference">#{record.id}</span><span className={`admin-status admin-status-${record.status}`}>{label(record.status)}</span></span>
+                    <strong>{record.customer_name}</strong>
+                    <span className="request-route">{booking ? record.safari_name || 'Experience unavailable' : `${record.pickup_location} → ${record.destination}`}</span>
+                    <span className="request-meta">{booking ? travelDate(record.travel_date) : kenyaTime(record.pickup_datetime)}</span>
+                    <span className="request-meta">{booking ? `${record.number_of_guests} guests` : `${record.passengers} passengers · ${label(record.vehicle)}`}</span>
+                  </button>
+                </li>
+              ))}</ul>
+            )}
+          </section>
+          {!selected && <div className="request-placeholder"><h3>Select a request</h3><p>Customer details, status controls and activity history appear here.</p></div>}
           {selected && (
             <div className="admin-record-detail" role="region" aria-labelledby={`${kind}-detail-title`}>
               <div className="admin-page-heading"><h3 ref={detailHeading} tabIndex={-1} id={`${kind}-detail-title`}>{label(config.singular)} #{selected.id}</h3>
@@ -154,7 +152,7 @@ export default function AdminRecordManager({ kind, initialId = null }) {
                 <div><dt>Current status</dt><dd>{label(selected.status)}</dd></div>
               </dl>
               {!booking && <p>Confirm vehicle availability, journey details and the quote with the customer. Mark Contacted after reaching out. Saving a status does not send a message.</p>}
-              <form onSubmit={(event) => { event.preventDefault(); setConfirmation({ id: selected.id, status: choices[selected.id] || selected.status }) }}>
+              <form className="request-status-form" onSubmit={(event) => { event.preventDefault(); setConfirmation({ id: selected.id, status: choices[selected.id] || selected.status }) }}>
                 <label htmlFor={`${kind}-new-status`}>New status</label>
                 <select id={`${kind}-new-status`} value={choices[selected.id] || selected.status} disabled={saving}
                   onChange={(event) => { setChoices((current) => ({ ...current, [selected.id]: event.target.value })); setConfirmation(null) }}>
@@ -168,9 +166,10 @@ export default function AdminRecordManager({ kind, initialId = null }) {
                 <button type="button" disabled={saving} onClick={() => setConfirmation(null)}>Keep current status</button>
               </div>}
               {booking && paymentTestingEnabled && <AdminPaymentQuote key={selected.id} bookingId={selected.id} />}
-              <AdminAuditHistory path={`/api/admin/${config.path}/${selected.id}/history`} revision={revision} />
+              <AdminAuditHistory key={selected.id} path={`/api/admin/${config.path}/${selected.id}/history`} revision={revision} />
             </div>
           )}
+          </div>
         </>
       )}
     </div>
