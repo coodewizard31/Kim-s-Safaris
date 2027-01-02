@@ -20,7 +20,7 @@ const pageTitles = {
   '/our-story': 'Our Story | Kim’s Safaris',
   '/experiences': 'Coastal Experiences | Kim’s Safaris',
   '/experience': 'Experience | Kim’s Safaris',
-  '/transport': 'Transport & Car Hire | Kim’s Safaris',
+  '/transport': 'Transfers & Vehicle Hire | Kim’s Safaris',
   '/contact': 'Contact Us | Kim’s Safaris',
   '/admin': 'Administrator Sign-in | Kim’s Safaris',
 }

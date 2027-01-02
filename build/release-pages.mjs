@@ -3,7 +3,7 @@ export const publicPages = {
   '/our-story': { title: 'Our Story | Kim’s Safaris', description: 'Meet Kim’s personal approach to coastal experiences and transport. Plan your dates, group and pickup arrangements together.' },
   '/experiences': { title: 'Coastal Experiences | Kim’s Safaris', description: 'Browse coastal experiences, compare published prices and request a trip with Kim.' },
   '/experience': { title: 'Experience | Kim’s Safaris', description: 'Explore an experience and request availability and pickup arrangements from Kim.' },
-  '/transport': { title: 'Transport & Car Hire | Kim’s Safaris', description: 'Request a quote for transfers and car hire around Watamu and Malindi. Share your route, dates and passenger details with Kim’s Safaris.' },
+  '/transport': { title: 'Transfers & Vehicle Hire | Kim’s Safaris', description: 'Request a quote for transfers and car hire around Watamu and Malindi. Share your route, dates and passenger details with Kim’s Safaris.' },
   '/contact': { title: 'Contact Us | Kim’s Safaris', description: 'Contact Kim’s Safaris in Watamu about safari booking requests, transport enquiries and your existing request reference.' },
 }
 

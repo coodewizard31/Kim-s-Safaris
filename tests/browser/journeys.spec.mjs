@@ -201,3 +201,24 @@ test('request history recovers independently and status review never saves befor
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.screenshot({ path: info.outputPath('request-review-history.png'), fullPage: true })
 })
+
+test('vehicle illustrations load and choosing a card fills the transfer form', async ({ page }) => {
+  await page.goto('/transport')
+  await expect(page.getByRole('heading', { name: 'Transfers & Vehicle Hire', exact: true })).toBeVisible()
+  const fleet = page.getByRole('region', { name: 'Choose a vehicle' })
+  for (const name of ['Toyota Aqua', 'Toyota Wish', 'Toyota Noah', 'passenger coach']) {
+    const image = fleet.getByRole('img', { name: `Illustration of a ${name}` })
+    await image.scrollIntoViewIfNeeded()
+    await expect.poll(() => image.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true)
+  }
+  const selector = page.getByLabel('Preferred vehicle', { exact: true })
+  const noah = fleet.getByRole('button', { name: 'Choose Toyota Noah', exact: true })
+  await noah.click()
+  await expect(selector).toHaveValue('toyota-noah')
+  await expect(selector).toBeFocused()
+  await expect(noah).toHaveAttribute('aria-pressed', 'true')
+  await selector.selectOption('toyota-wish')
+  await expect(noah).toHaveAttribute('aria-pressed', 'false')
+  await expect(fleet.getByRole('button', { name: 'Choose Toyota Wish', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
