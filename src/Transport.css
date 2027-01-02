@@ -83,3 +83,15 @@
 .contact-methods dd { margin: 0; line-height: 1.75; }
 @media (max-width: 1023px) { .car-hire .car-hire__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .contact-methods { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .car-hire .car-hire__grid { grid-template-columns: minmax(0, 1fr); } .contact-page { padding-inline: 24px; } }
+
+.transfer-heading { margin-bottom: clamp(32px, 6vw, 64px); }
+.transfer-vehicles { margin-bottom: clamp(40px, 6vw, 72px); }
+.transfer-vehicles .transport-section-heading { margin-bottom: 22px; }
+.transfer-vehicles .car-hire__intro { color: var(--muted); }
+.transfer-vehicles .vehicle-card { border-radius: 18px; }
+.transfer-vehicles .vehicle-card__body h3 { margin-bottom: 8px; }
+.transfer-vehicles .vehicle-card__body p { margin: 0 0 12px; }
+.transfer-vehicles .vehicle-card__capacity { font-weight: 600; }
+.transfer-vehicles .transport-action[aria-pressed='true'] { outline-offset: 2px; }
+.transfer-vehicles .transport-action:disabled { opacity: .65; cursor: not-allowed; }
+.transfer-layout #vehicle-enquiry, .transfer-layout #vehicle { scroll-margin-top: 110px; }
